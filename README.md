@@ -213,3 +213,10 @@ The project helped me practice:
 B.Tech Computer Science Engineering
 
 MovieWrap is a personal full-stack project created for learning, experimentation, and portfolio development.
+
+---
+
+📄 License
+This project is currently intended as a personal learning and portfolio project.
+
+If you plan to make the repository open-source for reuse, add an explicit license such as MIT.
