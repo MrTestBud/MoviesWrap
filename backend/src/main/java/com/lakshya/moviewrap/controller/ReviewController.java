@@ -1,6 +1,8 @@
 package com.lakshya.moviewrap.controller;
 
 import java.util.List;
+import java.util.Map;
+import java.util.LinkedHashMap;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -42,6 +44,22 @@ public class ReviewController {
         }
 
         return ResponseEntity.ok(savedReview);
+    }
+
+    @GetMapping("/me")
+    public List<Review> getMyReviews(Authentication authentication) {
+        return reviewService.getReviewsByReviewer(authentication.getName());
+    }
+
+    @GetMapping("/{movieId}/distribution")
+    public Map<Integer, Long> getDistribution(@PathVariable String movieId) {
+        List<Review> reviews = reviewService.getReviewsByMovieId(movieId);
+        Map<Integer, Long> result = new LinkedHashMap<>();
+        for (int rating = 5; rating >= 1; rating--) {
+            final int r = rating;
+            result.put(r, reviews.stream().filter(x -> x.getRating() == r).count());
+        }
+        return result;
     }
 
     @GetMapping("/{movieId}")

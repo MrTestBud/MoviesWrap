@@ -46,6 +46,10 @@ public class ReviewService {
         return reviewRepository.findByMovieId(movieId);
     }
 
+    public List<Review> getReviewsByReviewer(String username) {
+        return reviewRepository.findByReviewerNameIgnoreCase(username);
+    }
+
     public Review updateReview(String id, Review updatedReview, String username) {
         Review existingReview = reviewRepository.findById(id)
                 .orElseThrow(() -> new ReviewNotFoundException(

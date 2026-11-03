@@ -3,6 +3,12 @@ export interface Movie {
   title: string
   genre: string
   description: string
+  releaseYear?: number
+  posterUrl?: string
+  trailerUrl?: string
+  runtimeMinutes?: number
+  director?: string
+  cast?: string[]
   averageRating: number
   totalReviews: number
 }

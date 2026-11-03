@@ -4,6 +4,7 @@ import GenreFilter from '../components/movie/GenreFilter'
 import MovieGrid from '../components/movie/MovieGrid'
 import SearchBar from '../components/movie/SearchBar'
 import EmptyState from '../components/ui/EmptyState'
+import { Film, SlidersHorizontal } from 'lucide-react'
 import ErrorMessage from '../components/ui/ErrorMessage'
 import type { Movie } from '../types/models'
 import { getApiErrorMessage } from '../utils/errors'
@@ -120,13 +121,16 @@ export default function MoviesPage() {
   const heading = useMemo(() => (debouncedSearch ? 'Search results' : 'Explore Movies'), [debouncedSearch])
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-12">
-      <h1 className="text-3xl font-semibold text-white md:text-4xl">{heading}</h1>
-      <p className="mt-2 text-sm text-violet-200/70">
-        Search, filter by genre, and sort with the MovieWrap REST API.
-      </p>
+    <div className="mx-auto max-w-7xl px-4 py-10 md:py-14">
+      <div className="mb-8 flex items-end justify-between gap-4 border-b border-white/10 pb-6">
+        <div>
+          <p className="flex items-center gap-2 text-xs font-black uppercase tracking-[0.25em] text-yellow-400"><Film size={14} /> MovieWrap catalog</p>
+          <h1 className="mt-2 text-3xl font-black tracking-tight text-white md:text-5xl">{heading}</h1>
+          <p className="mt-2 text-sm text-white/50">Search the full collection, sort by rating, or browse by genre.</p>
+        </div>
+      </div>
 
-      <div className="mt-8 grid gap-4 md:grid-cols-[1.4fr_0.8fr_0.8fr]">
+      <div className="movie-filters"><div className="mb-3 flex items-center gap-2 text-xs font-black uppercase tracking-[.2em] text-white/40"><SlidersHorizontal size={14}/> Refine your results</div><div className="grid gap-3 md:grid-cols-[1.5fr_0.8fr_0.7fr]">
         <SearchBar value={search} onChange={setSearch} />
         <GenreFilter genres={genres} value={genre} onChange={setGenre} />
         <label className="block">
@@ -134,18 +138,19 @@ export default function MoviesPage() {
           <select
             value={sort}
             onChange={(event) => setSort(event.target.value as SortKey)}
-            className="w-full rounded-2xl border border-violet-500/30 bg-black/40 px-4 py-3 text-sm text-white"
+            className="w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm text-white"
           >
             <option value="ratingDesc">Highest Rated</option>
             <option value="ratingAsc">Lowest Rated</option>
             <option value="titleAsc">Alphabetical</option>
           </select>
         </label>
-      </div>
+      </div></div>
 
       {error ? <div className="mt-6"><ErrorMessage message={error} /></div> : null}
 
       <div className="mt-8">
+        {!loading && !error && <p className="mb-4 text-xs font-bold uppercase tracking-[.18em] text-white/35">{movies.length ? `Showing ${movies.length} movies on this page` : 'No results'}</p>}
         {!loading && movies.length === 0 && !error ? (
           <EmptyState
             title="No movies found"

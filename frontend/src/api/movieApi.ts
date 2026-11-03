@@ -6,6 +6,11 @@ export async function getAllMovies(): Promise<Movie[]> {
   return response.data
 }
 
+export async function getMoviesPopular(): Promise<Movie[]> {
+  const response = await apiClient.get<Movie[]>('/movies/popular')
+  return response.data
+}
+
 export async function getMoviesSortedByRating(): Promise<Movie[]> {
   const response = await apiClient.get<Movie[]>('/movies/sorted')
   return response.data

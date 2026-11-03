@@ -1,159 +1,95 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { motion } from 'framer-motion'
-import { Clapperboard, Lock, Sparkles, Star } from 'lucide-react'
-import { getMoviesSortedByRating } from '../api/movieApi'
+import { ChevronRight, Search, Star, TrendingUp } from 'lucide-react'
+import { getMoviesSortedByRating, getMoviesPopular, getAllMovies } from '../api/movieApi'
 import MovieGrid from '../components/movie/MovieGrid'
-import FilmDisc from '../components/visual/FilmDisc'
+import MoviePoster from '../components/movie/MoviePoster'
 import { useAuth } from '../context/AuthContext'
 import type { Movie } from '../types/models'
 import { getApiErrorMessage } from '../utils/errors'
 import ErrorMessage from '../components/ui/ErrorMessage'
 
-const features = [
-  {
-    icon: Clapperboard,
-    title: 'Discover Movies',
-    text: 'Browse the catalog, search by title, and filter by genre.',
-  },
-  {
-    icon: Star,
-    title: 'Rate & Review',
-    text: 'Leave one thoughtful review per movie. Average ratings update automatically.',
-  },
-  {
-    icon: Sparkles,
-    title: 'Personalized Experience',
-    text: 'Your JWT identity owns every review you write, edit, or delete.',
-  },
-  {
-    icon: Lock,
-    title: 'Secure Accounts',
-    text: 'Passwords are hashed with BCrypt and sessions use short-lived JWTs.',
-  },
-]
+function Rail({ title, subtitle, movies }: { title: string; subtitle: string; movies: Movie[] }) {
+  return (
+    <section className="imdb-section">
+      <div className="mb-5 flex items-end justify-between gap-4">
+        <div className="border-l-4 border-yellow-400 pl-3">
+          <h2 className="text-2xl font-black text-white md:text-3xl">{title}</h2>
+          <p className="mt-1 text-sm text-white/45">{subtitle}</p>
+        </div>
+        <Link to="/movies" className="hidden items-center gap-1 text-sm font-bold text-yellow-400 hover:text-yellow-300 sm:flex">
+          See all <ChevronRight size={16} />
+        </Link>
+      </div>
+      <div className="imdb-rail">
+        {movies.map((movie) => (
+          <Link key={movie.id} to={`/movies/${movie.id}`} className="imdb-rail-card group">
+            <div className="aspect-[2/3] overflow-hidden rounded-xl">
+              <MoviePoster title={movie.title} genre={movie.genre} posterUrl={movie.posterUrl} className="h-full w-full" />
+            </div>
+            <h3 className="mt-3 line-clamp-1 text-sm font-bold text-white group-hover:text-yellow-400">{movie.title}</h3>
+            <div className="mt-1 flex items-center gap-1 text-xs text-yellow-400"><Star size={12} fill="currentColor" /> {Number(movie.averageRating || 0).toFixed(1)}</div>
+          </Link>
+        ))}
+      </div>
+    </section>
+  )
+}
 
 export default function HomePage() {
   const { isAuthenticated } = useAuth()
-  const [movies, setMovies] = useState<Movie[]>([])
-  const [loading, setLoading] = useState(false)
+  const [rated, setRated] = useState<Movie[]>([])
+  const [popular, setPopular] = useState<Movie[]>([])
+  const [latest, setLatest] = useState<Movie[]>([])
+  const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
   useEffect(() => {
-    if (!isAuthenticated) {
-      return
-    }
-
     let active = true
     setLoading(true)
-    getMoviesSortedByRating()
-      .then((data) => {
-        if (active) {
-          setMovies(data.slice(0, 8))
-        }
+    Promise.all([getMoviesSortedByRating(), getMoviesPopular(), getAllMovies()])
+      .then(([topRated, mostReviewed, all]) => {
+        if (!active) return
+        setRated(topRated.slice(0, 10))
+        setPopular(mostReviewed.slice(0, 10))
+        setLatest([...all].sort((a, b) => (b.releaseYear || 0) - (a.releaseYear || 0)).slice(0, 10))
       })
-      .catch((err: unknown) => {
-        if (active) {
-          setError(getApiErrorMessage(err, 'Unable to load featured movies.'))
-        }
-      })
-      .finally(() => {
-        if (active) {
-          setLoading(false)
-        }
-      })
-
-    return () => {
-      active = false
-    }
+      .catch((err: unknown) => active && setError(getApiErrorMessage(err, 'Unable to load the MovieWrap catalog.')))
+      .finally(() => active && setLoading(false))
+    return () => { active = false }
   }, [isAuthenticated])
 
+  const hero = useMemo(() => rated[0] || popular[0], [rated, popular])
+
   return (
-    <div>
-      <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 md:grid-cols-2 md:py-24">
-        <div>
-          <p className="text-xs uppercase tracking-[0.28em] text-violet-300">Movie discovery platform</p>
-          <h1 className="mt-4 text-4xl font-semibold tracking-tight text-white md:text-6xl">
-            Your Movies. Your Ratings. Your Wrap.
-          </h1>
-          <p className="mt-5 max-w-xl text-base leading-relaxed text-violet-100/75">
-            MovieWrap is a dark, cinematic space to explore films, drop honest ratings, and keep your reviews
-            tied to a secure account. Built on Spring Boot, MongoDB, and a React frontend.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link
-              to="/movies"
-              className="rounded-full bg-violet-600 px-6 py-3 text-sm font-medium text-white transition hover:bg-violet-500"
-            >
-              Explore Movies
-            </Link>
-            <Link
-              to={isAuthenticated ? '/dashboard' : '/register'}
-              className="rounded-full border border-violet-400/40 px-6 py-3 text-sm text-violet-100 hover:bg-white/5"
-            >
-              Get Started
-            </Link>
+    <div className="pb-16">
+      <section className="imdb-hero">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_30%,rgba(124,58,237,.42),transparent_35%),linear-gradient(90deg,#050507_0%,rgba(5,5,7,.82)_42%,rgba(5,5,7,.28)_100%)]" />
+        {hero && <div className="absolute inset-y-0 right-0 hidden w-3/5 opacity-60 md:block"><MoviePoster title={hero.title} genre={hero.genre} posterUrl={hero.posterUrl} className="h-full w-full" /></div>}
+        <div className="relative z-10 mx-auto flex min-h-[520px] max-w-7xl items-end px-5 pb-14 pt-28 md:min-h-[590px] md:items-center md:pb-10">
+          <div className="max-w-2xl">
+            <p className="mb-4 text-xs font-black uppercase tracking-[.3em] text-yellow-400">MovieWrap • The movie discovery experience</p>
+            <h1 className="text-5xl font-black leading-[.95] tracking-tight text-white md:text-7xl">Movies worth talking about.</h1>
+            <p className="mt-6 max-w-xl text-base leading-7 text-white/65 md:text-lg">Discover popular films, compare community ratings, read honest reviews and build your own watchlist.</p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link to="/movies" className="inline-flex items-center gap-2 rounded-lg bg-yellow-400 px-6 py-3 text-sm font-black text-black transition hover:bg-yellow-300"><Search size={17} /> Explore movies</Link>
+              {hero && <Link to={`/movies/${hero.id}`} className="rounded-lg border border-white/15 bg-white/10 px-6 py-3 text-sm font-bold text-white backdrop-blur hover:bg-white/15">View featured movie</Link>}
+            </div>
           </div>
         </div>
-        <motion.div
-          initial={{ opacity: 0, scale: 0.92 }}
-          animate={{ opacity: 1, scale: 1 }}
-          className="relative"
-        >
-          <FilmDisc />
-        </motion.div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-4 pb-16">
-        <div className="mb-8 flex items-end justify-between gap-4">
-          <div>
-            <h2 className="text-2xl font-semibold text-white">Featured movies</h2>
-            <p className="mt-1 text-sm text-violet-200/70">Highest rated titles from the MovieWrap catalog.</p>
-          </div>
-          <Link to="/movies" className="text-sm text-violet-300 hover:text-white">
-            View all
-          </Link>
-        </div>
-        {isAuthenticated ? (
-          <>
-            {error ? <div className="mb-4"><ErrorMessage message={error} /></div> : null}
-            <MovieGrid movies={movies} loading={loading} />
-          </>
-        ) : (
-          <div className="glass-panel rounded-3xl px-6 py-12 text-center">
-            <p className="text-lg font-medium text-white">Sign in to explore the catalog</p>
-            <p className="mt-2 text-sm text-violet-200/70">
-              The Spring Boot API requires a JWT for movie endpoints, so featured titles appear after login.
-            </p>
-            <Link
-              to="/login"
-              className="mt-6 inline-flex rounded-full bg-violet-600 px-5 py-2.5 text-sm text-white hover:bg-violet-500"
-            >
-              Login to continue
-            </Link>
-          </div>
-        )}
-      </section>
+      <main className="mx-auto max-w-7xl px-5">
+        {error && <div className="mt-8"><ErrorMessage message={error} /></div>}
+        <div className="mt-10"><Rail title="Top Rated" subtitle="The highest-rated movies in the MovieWrap community." movies={rated} /></div>
+        <Rail title="Most Reviewed" subtitle="Movies getting the most attention from our reviewers." movies={popular} />
+        <Rail title="Recently Released" subtitle="Browse the newest titles in your collection." movies={latest} />
 
-      <section className="mx-auto max-w-6xl px-4 pb-16">
-        <h2 className="mb-8 text-2xl font-semibold text-white">Features</h2>
-        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
-          {features.map((feature, index) => (
-            <motion.article
-              key={feature.title}
-              initial={{ opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: index * 0.08 }}
-              className="glass-panel rounded-3xl p-5"
-            >
-              <feature.icon className="text-violet-300" />
-              <h3 className="mt-4 font-semibold text-white">{feature.title}</h3>
-              <p className="mt-2 text-sm text-violet-200/70">{feature.text}</p>
-            </motion.article>
-          ))}
-        </div>
-      </section>
+        <section className="mt-14 rounded-2xl border border-white/10 bg-white/[.025] p-5 md:p-8">
+          <div className="mb-6 flex items-center gap-3"><TrendingUp className="text-yellow-400" /><div><h2 className="text-2xl font-black text-white">Explore the collection</h2><p className="text-sm text-white/45">Everything in one IMDb-inspired catalog.</p></div></div>
+          <MovieGrid movies={rated.slice(0, 5)} loading={loading} />
+        </section>
+      </main>
     </div>
   )
 }

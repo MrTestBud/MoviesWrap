@@ -53,6 +53,12 @@ public class MovieService {
         existingMovie.setTitle(updatedMovie.getTitle());
         existingMovie.setGenre(updatedMovie.getGenre());
         existingMovie.setDescription(updatedMovie.getDescription());
+        existingMovie.setReleaseYear(updatedMovie.getReleaseYear());
+        existingMovie.setPosterUrl(updatedMovie.getPosterUrl());
+        existingMovie.setTrailerUrl(updatedMovie.getTrailerUrl());
+        existingMovie.setRuntimeMinutes(updatedMovie.getRuntimeMinutes());
+        existingMovie.setDirector(updatedMovie.getDirector());
+        existingMovie.setCast(updatedMovie.getCast());
 
         return movieRepository.save(existingMovie);
     }
@@ -61,6 +67,11 @@ public class MovieService {
         return movieRepository.findByTitleContainingIgnoreCase(title);
     }
     
+    public List<Movie> getMoviesSortedByPopularity() {
+        Sort sort = Sort.by(Sort.Direction.DESC, "totalReviews", "averageRating");
+        return movieRepository.findAll(sort);
+    }
+
     public List<Movie> getMoviesSortedByRating() {
 
         Sort sort = Sort.by(

@@ -42,6 +42,12 @@ public class MovieController {
         return movieService.getAllMovies();
     }
 
+    // GET MOVIES SORTED BY POPULARITY
+    @GetMapping("/popular")
+    public List<Movie> getMoviesPopular() {
+        return movieService.getMoviesSortedByPopularity();
+    }
+
     // GET MOVIES SORTED BY RATING
     @GetMapping("/sorted")
     public List<Movie> getMoviesSortedByRating() {

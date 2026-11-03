@@ -41,3 +41,15 @@ Copy `.env.example` if you want a custom API origin.
 5. Username is read from the JWT `sub` claim. Review forms never send a reviewer name.
 
 JWT lifetime on the backend is 1 hour.
+
+
+## UI refresh
+
+The frontend now uses a more IMDb-inspired movie-catalog layout:
+- Movie poster cards with hover effects and compact ratings.
+- Movie posters for common titles via TMDB's public image CDN, with a graceful fallback for titles not mapped yet.
+- A custom MovieWrap `MW` clapperboard logo in the navbar.
+- Dark cinematic catalog styling, stronger typography, and IMDb-style star ratings.
+- Existing Spring Boot/MongoDB APIs and authentication flow are unchanged.
+
+Run `npm install` and then `npm run dev` from `frontend`.

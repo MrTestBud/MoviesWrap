@@ -10,5 +10,7 @@ public interface ReviewRepository extends MongoRepository<Review, String> {
 
     List<Review> findByMovieId(String movieId);
 
+    List<Review> findByReviewerNameIgnoreCase(String reviewerName);
+
     boolean existsByMovieIdAndReviewerNameIgnoreCase(String movieId, String reviewerName);
 }

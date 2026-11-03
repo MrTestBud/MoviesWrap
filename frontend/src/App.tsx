@@ -13,6 +13,7 @@ import MoviesPage from './pages/MoviesPage'
 import NotFoundPage from './pages/NotFoundPage'
 import RegisterPage from './pages/RegisterPage'
 import ReviewsPage from './pages/ReviewsPage'
+import WatchlistPage from './pages/WatchlistPage'
 
 export default function App() {
   return (
@@ -25,30 +26,10 @@ export default function App() {
               <Route path="/about" element={<AboutPage />} />
               <Route path="/login" element={<LoginPage />} />
               <Route path="/register" element={<RegisterPage />} />
-              <Route
-                path="/movies"
-                element={
-                  <ProtectedRoute>
-                    <MoviesPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/movies/:id"
-                element={
-                  <ProtectedRoute>
-                    <MovieDetailsPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/reviews"
-                element={
-                  <ProtectedRoute>
-                    <ReviewsPage />
-                  </ProtectedRoute>
-                }
-              />
+              <Route path="/movies" element={<MoviesPage />} />
+              <Route path="/movies/:id" element={<MovieDetailsPage />} />
+              <Route path="/reviews" element={<ReviewsPage />} />
+              <Route path="/watchlist" element={<ProtectedRoute><WatchlistPage /></ProtectedRoute>} />
               <Route
                 path="/dashboard"
                 element={

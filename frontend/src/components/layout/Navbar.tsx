@@ -2,11 +2,13 @@ import { useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { Menu, X } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
+import MovieWrapLogo from './MovieWrapLogo'
 
 const links = [
   { to: '/', label: 'Home' },
   { to: '/movies', label: 'Movies' },
   { to: '/reviews', label: 'Reviews' },
+  { to: '/watchlist', label: 'Watchlist' },
   { to: '/about', label: 'About' },
 ]
 
@@ -25,9 +27,7 @@ export default function Navbar() {
     <header className="sticky top-0 z-50 border-b border-violet-500/20 bg-[#07040f]/75 backdrop-blur-xl">
       <nav className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3" aria-label="Main">
         <Link to="/" className="flex items-center gap-2 font-semibold tracking-wide text-white">
-          <span className="grid h-9 w-9 place-items-center rounded-xl border border-violet-400/40 bg-violet-600/30 text-sm">
-            MW
-          </span>
+          <MovieWrapLogo />
           MovieWrap
         </Link>
 

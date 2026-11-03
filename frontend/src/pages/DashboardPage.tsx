@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Pencil, Trash2 } from 'lucide-react'
-import { getAllMovies } from '../api/movieApi'
-import { deleteReview, getReviewsByMovieId } from '../api/reviewApi'
+import { getMovieById } from '../api/movieApi'
+import { deleteReview, getMyReviews } from '../api/reviewApi'
 import ReviewCard from '../components/review/ReviewCard'
 import EmptyState from '../components/ui/EmptyState'
 import ErrorMessage from '../components/ui/ErrorMessage'
@@ -13,23 +13,13 @@ import { useToast } from '../context/ToastContext'
 import type { ReviewWithMovie } from '../types/models'
 import { getApiErrorMessage } from '../utils/errors'
 
-/*
- * TODO (backend): There is no GET /reviews/me (or similar) endpoint.
- * The dashboard currently loads GET /movies, then GET /reviews/{movieId} for each
- * movie, and keeps reviews whose reviewerName matches the JWT username.
- * A dedicated owner-reviews endpoint would be cleaner and scale better.
- */
-async function loadOwnedReviews(username: string): Promise<ReviewWithMovie[]> {
-  const movies = await getAllMovies()
-  const nested = await Promise.all(
-    movies.map(async (movie) => {
-      const reviews = await getReviewsByMovieId(movie.id)
-      return reviews
-        .filter((review) => review.reviewerName.toLowerCase() === username.toLowerCase())
-        .map((review) => ({ ...review, movieTitle: movie.title }))
-    }),
-  )
-  return nested.flat()
+
+async function loadOwnedReviews(): Promise<ReviewWithMovie[]> {
+  const reviews = await getMyReviews()
+  return Promise.all(reviews.map(async (review) => {
+    const movie = await getMovieById(review.movieId)
+    return { ...review, movieTitle: movie.title }
+  }))
 }
 
 export default function DashboardPage() {
@@ -48,7 +38,7 @@ export default function DashboardPage() {
     }
     let active = true
     setLoading(true)
-    loadOwnedReviews(user.username)
+    loadOwnedReviews()
       .then((data) => {
         if (active) {
           setReviews(data)

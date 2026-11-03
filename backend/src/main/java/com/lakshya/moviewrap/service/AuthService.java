@@ -7,6 +7,8 @@ import com.lakshya.moviewrap.model.LoginRequest;
 import com.lakshya.moviewrap.model.RegisterRequest;
 import com.lakshya.moviewrap.model.User;
 import com.lakshya.moviewrap.repository.UserRepository;
+import java.util.ArrayList;
+import java.util.List;
 
 @Service
 public class AuthService {
@@ -41,6 +43,7 @@ public class AuthService {
                 passwordEncoder.encode(request.getPassword());
 
         user.setPassword(hashedPassword);
+        user.setWatchlistMovieIds(new ArrayList<>());
 
         return userRepository.save(user);
     }

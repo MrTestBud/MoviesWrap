@@ -27,3 +27,13 @@ export async function deleteReview(id: string): Promise<Review> {
   const response = await apiClient.delete<Review>(`/reviews/${id}`)
   return response.data
 }
+
+export async function getRatingDistribution(movieId: string): Promise<Record<number, number>> {
+  const response = await apiClient.get<Record<number, number>>(`/reviews/${movieId}/distribution`)
+  return response.data
+}
+
+export async function getMyReviews(): Promise<Review[]> {
+  const response = await apiClient.get<Review[]>('/reviews/me')
+  return response.data
+}

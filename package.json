@@ -1,0 +1,9 @@
+{
+  "name": "moviewrap",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "npm --prefix frontend run dev:all",
+    "install:all": "npm --prefix frontend install"
+  }
+}

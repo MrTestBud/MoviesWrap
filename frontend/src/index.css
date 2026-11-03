@@ -15,7 +15,7 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
-  background: #07040f;
+  background: #08080a;
   color: #f4f0ff;
   font-family: var(--font-sans);
 }
@@ -76,3 +76,19 @@ body {
     transform: translateY(-14px);
   }
 }
+
+.moviewrap-logo { position:relative; display:inline-grid; place-items:center; width:44px; height:34px; flex:none; }
+.moviewrap-logo__icon { position:absolute; inset:0; width:44px; height:34px; color:#a78bfa; }
+.moviewrap-logo__letters { position:relative; z-index:2; margin-top:5px; font-size:10px; font-weight:1000; letter-spacing:-.08em; color:white; }
+.movie-card { height:100%; overflow:hidden; border:1px solid rgba(255,255,255,.09); border-radius:1rem; background:linear-gradient(180deg,#17171b,#0d0d10); box-shadow:0 12px 35px rgba(0,0,0,.3); transition:transform .25s,border-color .25s,box-shadow .25s; }
+.group:hover .movie-card { border-color:rgba(167,139,250,.55); box-shadow:0 22px 50px rgba(0,0,0,.55),0 0 28px rgba(124,58,237,.12); }
+.imdb-rating { display:inline-flex; align-items:center; gap:4px; color:#facc15; font-size:13px; font-weight:800; }
+
+.imdb-hero { position:relative; min-height:590px; overflow:hidden; background:#050507; }
+.imdb-hero img { filter:saturate(.9) contrast(1.05); }
+.imdb-section { padding:1rem 0 2.5rem; }
+.imdb-rail { display:grid; grid-auto-flow:column; grid-auto-columns:145px; gap:1rem; overflow-x:auto; padding:4px 2px 12px; scrollbar-width:thin; scrollbar-color:rgba(255,255,255,.18) transparent; }
+.imdb-rail-card { min-width:0; }
+.movie-filters { margin-top:1rem; border:1px solid rgba(255,255,255,.1); border-radius:14px; background:rgba(255,255,255,.025); padding:14px; }
+@media (min-width:768px) { .imdb-rail { grid-auto-columns:180px; } }
+@media (max-width:640px) { .imdb-hero { min-height:520px; } }
