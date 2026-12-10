@@ -1,0 +1,28 @@
+# Optional: stops the free Render backend from going to sleep during the day,
+# so visitors do not wait for a cold start.
+#
+# Turn it on by adding a repository variable (not a secret):
+#   GitHub repo -> Settings -> Secrets and variables -> Actions -> Variables -> New
+#   Name: BACKEND_URL   Value: https://your-api.onrender.com
+# Without that variable every run is skipped.
+#
+# Render's free plan includes 750 instance hours a month, enough for one service
+# running all month. GitHub may delay scheduled runs and pauses them after
+# 60 days without repository activity.
+name: Keep backend warm
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    if: ${{ vars.BACKEND_URL != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Ping /health
+        run: curl --silent --show-error --fail --retry 3 --retry-delay 20 --max-time 90 "${BACKEND_URL%/}/health"
+        env:
+          BACKEND_URL: ${{ vars.BACKEND_URL }}

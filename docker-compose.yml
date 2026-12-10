@@ -1,0 +1,29 @@
+# Local MongoDB for development:   docker compose up -d mongo     (or: npm run db:up)
+# Backend + MongoDB in containers: docker compose --profile full up --build
+#
+# Skip this file if MongoDB is already installed and running on port 27017.
+services:
+  mongo:
+    image: mongo:8
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+
+  backend:
+    profiles: ["full"]
+    build: ./backend
+    depends_on:
+      - mongo
+    ports:
+      - "8080:8080"
+    env_file:
+      - path: ./backend/.env
+        required: false
+    environment:
+      MONGODB_URI: mongodb://mongo:27017/moviewrap
+      CORS_ALLOWED_ORIGINS: http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173
+
+volumes:
+  mongo-data:

@@ -1,7 +1,10 @@
+import type { Role } from '../types/models'
+
 export interface JwtPayload {
   sub?: string
   exp?: number
   iat?: number
+  role?: string
 }
 
 export function decodeJwt(token: string): JwtPayload | null {
@@ -10,25 +13,29 @@ export function decodeJwt(token: string): JwtPayload | null {
     if (parts.length < 2) {
       return null
     }
-    const payload = parts[1]
-    const normalized = payload.replace(/-/g, '+').replace(/_/g, '/')
+    const normalized = parts[1].replace(/-/g, '+').replace(/_/g, '/')
     const padded = normalized.padEnd(Math.ceil(normalized.length / 4) * 4, '=')
-    const json = atob(padded)
-    return JSON.parse(json) as JwtPayload
+    const bytes = Uint8Array.from(atob(padded), (char) => char.charCodeAt(0))
+    return JSON.parse(new TextDecoder().decode(bytes)) as JwtPayload
   } catch {
     return null
   }
 }
 
-export function isJwtExpired(token: string): boolean {
+export function getJwtExpiry(token: string): number | null {
   const payload = decodeJwt(token)
-  if (!payload?.exp) {
-    return false
-  }
-  return payload.exp * 1000 <= Date.now()
+  return payload?.exp ? payload.exp * 1000 : null
+}
+
+export function isJwtExpired(token: string): boolean {
+  const expiry = getJwtExpiry(token)
+  return expiry !== null && expiry <= Date.now()
 }
 
 export function getUsernameFromToken(token: string): string | null {
-  const payload = decodeJwt(token)
-  return payload?.sub ?? null
+  return decodeJwt(token)?.sub ?? null
+}
+
+export function getRoleFromToken(token: string): Role {
+  return decodeJwt(token)?.role === 'ADMIN' ? 'ADMIN' : 'USER'
 }

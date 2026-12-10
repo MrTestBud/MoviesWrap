@@ -1,77 +1,58 @@
 import { useEffect, useState } from 'react'
-import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
-import { getAllMovies } from '../api/movieApi'
-import { getReviewsByMovieId, updateReview } from '../api/reviewApi'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { ArrowLeft } from 'lucide-react'
+import { getMovieById } from '../api/movieApi'
+import { getMyReviews, updateReview } from '../api/reviewApi'
+import MoviePoster from '../components/movie/MoviePoster'
 import ReviewForm from '../components/review/ReviewForm'
-import ErrorMessage from '../components/ui/ErrorMessage'
-import LoadingSpinner from '../components/ui/LoadingSpinner'
-import { useAuth } from '../context/AuthContext'
+import EmptyState from '../components/ui/EmptyState'
+import Spinner from '../components/ui/Spinner'
 import { useToast } from '../context/ToastContext'
-import type { Review } from '../types/models'
+import { usePageTitle } from '../hooks/usePageTitle'
+import type { Movie, Review } from '../types/models'
 import { getApiErrorMessage } from '../utils/errors'
 
 export default function EditReviewPage() {
+  usePageTitle('Edit review')
   const { id } = useParams()
-  const location = useLocation()
   const navigate = useNavigate()
-  const { user } = useAuth()
   const { notify } = useToast()
-  const passed = (location.state as { review?: Review } | null)?.review
-  const [review, setReview] = useState<Review | null>(passed ?? null)
-  const [loading, setLoading] = useState(!passed)
+  const [review, setReview] = useState<Review | null>(null)
+  const [movie, setMovie] = useState<Movie | null>(null)
+  const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [formError, setFormError] = useState('')
 
   useEffect(() => {
-    if (passed || !id || !user) {
-      return
-    }
-
     let active = true
-    setLoading(true)
-    getAllMovies()
-      .then(async (movies) => {
-        for (const movie of movies) {
-          const reviews = await getReviewsByMovieId(movie.id)
-          const match = reviews.find((item) => item.id === id)
-          if (match) {
-            if (active) {
-              setReview(match)
-            }
-            return
-          }
+    // Only the author can edit, so the review must be among the user's own reviews.
+    getMyReviews()
+      .then(async (reviews) => {
+        const match = reviews.find((item) => item.id === id)
+        if (!match) {
+          if (active) setError('This review does not exist or is not yours to edit.')
+          return
         }
-        if (active) {
-          setError('Review not found.')
-        }
+        if (active) setReview(match)
+        const movieData = await getMovieById(match.movieId).catch(() => null)
+        if (active) setMovie(movieData)
       })
-      .catch((err: unknown) => {
-        if (active) {
-          setError(getApiErrorMessage(err, 'Unable to load this review.'))
-        }
-      })
-      .finally(() => {
-        if (active) {
-          setLoading(false)
-        }
-      })
-
+      .catch((err: unknown) => active && setError(getApiErrorMessage(err, 'Unable to load this review.')))
+      .finally(() => active && setLoading(false))
     return () => {
       active = false
     }
-  }, [id, passed, user])
+  }, [id])
 
   async function handleSubmit(payload: { rating: number; comment: string }) {
-    if (!id) {
-      return
-    }
+    if (!review) return
     setSaving(true)
     setFormError('')
     try {
-      await updateReview(id, payload)
+      await updateReview(review.id, payload)
       notify('Review updated.', 'success')
-      navigate('/dashboard')
+      navigate(movie ? `/movies/${movie.id}#reviews` : '/dashboard')
     } catch (err: unknown) {
       setFormError(getApiErrorMessage(err, 'Could not update this review.'))
     } finally {
@@ -79,34 +60,37 @@ export default function EditReviewPage() {
     }
   }
 
-  if (loading) {
-    return <LoadingSpinner label="Loading review..." />
-  }
+  if (loading) return <Spinner label="Loading review…" />
 
   if (error || !review) {
     return (
-      <div className="mx-auto max-w-xl px-4 py-16">
-        <ErrorMessage message={error || 'Review not found.'} />
-        <Link to="/dashboard" className="mt-6 inline-block text-sm text-violet-300">
-          Back to dashboard
-        </Link>
+      <div className="container-page max-w-xl py-16">
+        <EmptyState title="Review unavailable" description={error} action={<Link to="/dashboard" className="btn btn-primary">Back to profile</Link>} />
       </div>
     )
   }
 
   return (
-    <div className="mx-auto max-w-xl px-4 py-16">
-      <h1 className="mb-2 text-3xl font-semibold text-white">Edit Review</h1>
-      <p className="mb-6 text-sm text-violet-200/70">
-        Reviewer identity stays on the server. You can only change the rating and comment.
-      </p>
+    <div className="container-page max-w-2xl py-10">
+      <Link to="/dashboard" className="btn btn-ghost btn-sm -ml-3">
+        <ArrowLeft size={15} /> Back to profile
+      </Link>
+      <div className="mt-4 mb-6 flex items-center gap-4">
+        {movie ? <MoviePoster title={movie.title} posterUrl={movie.posterUrl} className="aspect-[2/3] w-16 rounded-md" /> : null}
+        <div>
+          <p className="eyebrow">Edit review</p>
+          <h1 className="mt-1 text-2xl font-extrabold text-fg">{movie?.title ?? 'Your review'}</h1>
+        </div>
+      </div>
       <ReviewForm
+        title="Your review"
         submitLabel="Save changes"
         initialRating={review.rating}
         initialComment={review.comment}
         loading={saving}
         error={formError}
         onSubmit={handleSubmit}
+        onCancel={() => navigate(-1)}
       />
     </div>
   )

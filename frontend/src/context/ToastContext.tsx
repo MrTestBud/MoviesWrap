@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { X } from 'lucide-react'
+import { CircleAlert, CircleCheck, Info, X } from 'lucide-react'
 
 type ToastType = 'success' | 'error' | 'info'
 
@@ -17,45 +17,58 @@ interface ToastContextValue {
 
 const ToastContext = createContext<ToastContextValue | null>(null)
 
+const ICONS = {
+  success: <CircleCheck size={18} className="text-emerald-400" />,
+  error: <CircleAlert size={18} className="text-red-400" />,
+  info: <Info size={18} className="text-brand" />,
+}
+
+let nextId = 1
+
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<ToastItem[]>([])
 
-  const notify = useCallback((message: string, type: ToastType = 'info') => {
-    const id = Date.now() + Math.random()
-    setToasts((current) => [...current, { id, message, type }])
-    window.setTimeout(() => {
-      setToasts((current) => current.filter((toast) => toast.id !== id))
-    }, 4200)
+  const dismiss = useCallback((id: number) => {
+    setToasts((current) => current.filter((toast) => toast.id !== id))
   }, [])
+
+  const notify = useCallback(
+    (message: string, type: ToastType = 'info') => {
+      const id = nextId++
+      setToasts((current) => [...current.filter((toast) => toast.message !== message), { id, message, type }].slice(-4))
+      window.setTimeout(() => dismiss(id), type === 'error' ? 6000 : 4000)
+    },
+    [dismiss],
+  )
 
   const value = useMemo(() => ({ notify }), [notify])
 
   return (
     <ToastContext.Provider value={value}>
       {children}
-      <div className="pointer-events-none fixed right-4 top-20 z-[80] flex w-[min(92vw,360px)] flex-col gap-2">
-        <AnimatePresence>
+      <div
+        className="pointer-events-none fixed inset-x-0 bottom-4 z-[90] flex flex-col items-center gap-2 px-4 sm:inset-x-auto sm:right-4 sm:items-end"
+        aria-live="polite"
+      >
+        <AnimatePresence initial={false}>
           {toasts.map((toast) => (
             <motion.div
               key={toast.id}
-              initial={{ opacity: 0, y: -12, x: 16 }}
-              animate={{ opacity: 1, y: 0, x: 0 }}
-              exit={{ opacity: 0, x: 20 }}
-              className={`pointer-events-auto glass-panel flex items-start gap-3 rounded-2xl px-4 py-3 text-sm ${
-                toast.type === 'error'
-                  ? 'border-red-400/40'
-                  : toast.type === 'success'
-                    ? 'border-emerald-400/30'
-                    : ''
-              }`}
-              role="status"
+              layout
+              initial={{ opacity: 0, y: 16, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 8, scale: 0.98 }}
+              transition={{ duration: 0.18 }}
+              className="pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-xl border border-line-strong bg-surface-2/95 px-4 py-3 text-sm shadow-2xl shadow-black/50 backdrop-blur"
+              role={toast.type === 'error' ? 'alert' : 'status'}
             >
-              <p className="flex-1 text-violet-50">{toast.message}</p>
+              <span className="mt-0.5">{ICONS[toast.type]}</span>
+              <p className="flex-1 leading-relaxed text-fg">{toast.message}</p>
               <button
                 type="button"
-                className="rounded-full p-1 text-violet-200 hover:bg-white/5"
+                className="-mr-1 rounded-md p-1 text-subtle hover:bg-white/5 hover:text-fg"
                 aria-label="Dismiss notification"
-                onClick={() => setToasts((current) => current.filter((item) => item.id !== toast.id))}
+                onClick={() => dismiss(toast.id)}
               >
                 <X size={16} />
               </button>

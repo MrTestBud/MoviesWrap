@@ -1,12 +1,9 @@
 export default function SkeletonCard() {
   return (
-    <div className="glass-panel overflow-hidden rounded-3xl">
-      <div className="h-64 animate-pulse bg-violet-950/80" />
-      <div className="space-y-3 p-4">
-        <div className="h-4 w-3/4 animate-pulse rounded bg-violet-900/70" />
-        <div className="h-3 w-1/3 animate-pulse rounded bg-violet-900/50" />
-        <div className="h-3 w-full animate-pulse rounded bg-violet-900/40" />
-      </div>
+    <div aria-hidden="true">
+      <div className="skeleton aspect-[2/3] w-full rounded-xl" />
+      <div className="skeleton mt-3 h-4 w-3/4" />
+      <div className="skeleton mt-2 h-3 w-1/2" />
     </div>
   )
 }

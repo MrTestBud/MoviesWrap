@@ -1,80 +1,79 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { motion } from 'framer-motion'
 import ErrorMessage from '../ui/ErrorMessage'
+import StarInput from './StarInput'
+
+const MAX_LENGTH = 2000
 
 export default function ReviewForm({
-  submitLabel = 'Submit Review',
-  initialRating = 5,
+  title = 'Write a review',
+  submitLabel = 'Post review',
+  initialRating = 0,
   initialComment = '',
   loading,
   error,
   onSubmit,
+  onCancel,
 }: {
+  title?: string
   submitLabel?: string
   initialRating?: number
   initialComment?: string
   loading: boolean
-  error: string
-  onSubmit: (payload: { rating: number; comment: string }) => Promise<void>
+  error?: string
+  onSubmit: (payload: { rating: number; comment: string }) => Promise<void> | void
+  onCancel?: () => void
 }) {
   const [rating, setRating] = useState(initialRating)
   const [comment, setComment] = useState(initialComment)
+  const [localError, setLocalError] = useState('')
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
+    if (!rating) {
+      setLocalError('Pick a star rating first.')
+      return
+    }
+    if (comment.trim().length < 2) {
+      setLocalError('Write at least a couple of words.')
+      return
+    }
+    setLocalError('')
     await onSubmit({ rating, comment: comment.trim() })
   }
 
   return (
-    <motion.form
-      onSubmit={handleSubmit}
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="glass-panel space-y-4 rounded-3xl p-6"
-    >
-      <h3 className="text-lg font-semibold text-white">Write a Review</h3>
-      <fieldset>
-        <legend className="mb-2 text-sm text-violet-200">Rating</legend>
-        <div className="flex gap-2">
-          {[1, 2, 3, 4, 5].map((value) => (
-            <button
-              key={value}
-              type="button"
-              onClick={() => setRating(value)}
-              className={`h-10 w-10 rounded-full border text-sm font-semibold transition ${
-                rating >= value
-                  ? 'border-violet-400 bg-violet-600 text-white'
-                  : 'border-violet-500/30 bg-black/30 text-violet-200'
-              }`}
-              aria-label={`${value} star${value === 1 ? '' : 's'}`}
-              aria-pressed={rating === value}
-            >
-              {value}
-            </button>
-          ))}
-        </div>
-      </fieldset>
-      <label className="block">
-        <span className="mb-2 block text-sm text-violet-200">Comment</span>
+    <form onSubmit={handleSubmit} className="card space-y-4 p-5">
+      <h3 className="text-base font-semibold text-fg">{title}</h3>
+      <StarInput value={rating} onChange={setRating} />
+      <div>
+        <label htmlFor="review-comment" className="sr-only">
+          Your review
+        </label>
         <textarea
-          required
-          minLength={2}
+          id="review-comment"
           rows={4}
+          maxLength={MAX_LENGTH}
           value={comment}
           onChange={(event) => setComment(event.target.value)}
-          className="w-full rounded-2xl border border-violet-500/30 bg-black/30 px-4 py-3 text-sm text-white"
-          placeholder="What did you think?"
+          className="input resize-y"
+          placeholder="What worked for you? What didn't? No spoilers, please."
         />
-      </label>
-      <ErrorMessage message={error} />
-      <button
-        type="submit"
-        disabled={loading || comment.trim().length === 0}
-        className="rounded-full bg-violet-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-violet-500 disabled:cursor-not-allowed disabled:opacity-60"
-      >
-        {loading ? 'Saving...' : submitLabel}
-      </button>
-    </motion.form>
+        <p className="hint text-right">
+          {comment.length}/{MAX_LENGTH}
+        </p>
+      </div>
+      <ErrorMessage message={localError || error} />
+      <div className="flex justify-end gap-2">
+        {onCancel ? (
+          <button type="button" onClick={onCancel} className="btn btn-ghost" disabled={loading}>
+            Cancel
+          </button>
+        ) : null}
+        <button type="submit" disabled={loading} className="btn btn-primary">
+          {loading ? 'Saving…' : submitLabel}
+        </button>
+      </div>
+    </form>
   )
 }

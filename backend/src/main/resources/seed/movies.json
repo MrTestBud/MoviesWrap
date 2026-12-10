@@ -1,0 +1,591 @@
+[
+  {
+    "title": "The Dark Knight",
+    "genre": "Action",
+    "description": "Batman faces the Joker, a criminal mastermind who plunges Gotham City into chaos.",
+    "releaseYear": 2008,
+    "runtimeMinutes": 152,
+    "director": "Christopher Nolan",
+    "cast": [
+      "Christian Bale",
+      "Heath Ledger",
+      "Aaron Eckhart"
+    ],
+    "posterUrl": "https://image.tmdb.org/t/p/w500/qJ2tW6WMUDux911r6m7haRef0WH.jpg"
+  },
+  {
+    "title": "Inception",
+    "genre": "Sci-Fi",
+    "description": "A skilled thief who enters dreams is given a chance to erase his past through a dangerous mission.",
+    "releaseYear": 2010,
+    "runtimeMinutes": 148,
+    "director": "Christopher Nolan",
+    "cast": [
+      "Leonardo DiCaprio",
+      "Joseph Gordon-Levitt",
+      "Elliot Page",
+      "Tom Hardy"
+    ],
+    "posterUrl": "https://image.tmdb.org/t/p/w500/9gk7adHYeDvHkCSEqAvQNLV5Uge.jpg"
+  },
+  {
+    "title": "The Shawshank Redemption",
+    "genre": "Drama",
+    "description": "A wrongly imprisoned banker develops an unlikely friendship and maintains hope behind prison walls.",
+    "releaseYear": 1994,
+    "runtimeMinutes": 142,
+    "director": "Frank Darabont",
+    "cast": [
+      "Tim Robbins",
+      "Morgan Freeman",
+      "Bob Gunton"
+    ],
+    "posterUrl": "https://upload.wikimedia.org/wikipedia/en/8/81/ShawshankRedemptionMoviePoster.jpg"
+  },
+  {
+    "title": "Forrest Gump",
+    "genre": "Drama",
+    "description": "A kind-hearted man experiences major historical events while searching for meaning and love.",
+    "releaseYear": 1994,
+    "runtimeMinutes": 142,
+    "director": "Robert Zemeckis",
+    "cast": [
+      "Tom Hanks",
+      "Robin Wright",
+      "Gary Sinise"
+    ],
+    "posterUrl": "https://image.tmdb.org/t/p/w500/arw2vcBveWOVZr6pxd9XTd1TdQa.jpg"
+  },
+  {
+    "title": "The Matrix",
+    "genre": "Sci-Fi",
+    "description": "A computer hacker discovers that reality is a simulated world controlled by machines.",
+    "releaseYear": 1999,
+    "runtimeMinutes": 136,
+    "director": "Lana Wachowski, Lilly Wachowski",
+    "cast": [
+      "Keanu Reeves",
+      "Laurence Fishburne",
+      "Carrie-Anne Moss"
+    ],
+    "posterUrl": "https://image.tmdb.org/t/p/w500/f89U3ADr1oiB1s9GkdPOEpXUk5H.jpg"
+  },
+  {
+    "title": "Avengers: Endgame",
+    "genre": "Action",
+    "description": "The Avengers attempt to undo the devastating consequences of Thanos and save the universe.",
+    "releaseYear": 2019,
+    "runtimeMinutes": 181,
+    "director": "Anthony Russo, Joe Russo",
+    "cast": [
+      "Robert Downey Jr.",
+      "Chris Evans",
+      "Scarlett Johansson"
+    ],
+    "posterUrl": "https://image.tmdb.org/t/p/w500/or06FN3Dka5tukK1e9sl16pB3iy.jpg"
+  },
+  {
+    "title": "Spider-Man: No Way Home",
+    "genre": "Action",
+    "description": "Spider-Man faces the consequences of a spell that opens the door to villains from other universes.",
+    "releaseYear": 2021,
+    "runtimeMinutes": 148,
+    "director": "Jon Watts",
+    "cast": [
+      "Tom Holland",
+      "Zendaya",
+      "Benedict Cumberbatch"
+    ],
+    "posterUrl": "https://image.tmdb.org/t/p/w500/1g0dhYtq4irTY1GPXvft6k4YLjm.jpg"
+  },
+  {
+    "title": "The Lord of the Rings: The Fellowship of the Ring",
+    "genre": "Fantasy",
+    "description": "A young hobbit begins a dangerous journey to destroy a powerful ring before evil can reclaim it.",
+    "releaseYear": 2001,
+    "runtimeMinutes": 178,
+    "director": "Peter Jackson",
+    "cast": [
+      "Elijah Wood",
+      "Ian McKellen",
+      "Viggo Mortensen"
+    ],
+    "posterUrl": "https://image.tmdb.org/t/p/w500/6oom5QYQ2yQTMJIbnvbkBL9cHo6.jpg"
+  },
+  {
+    "title": "Harry Potter and the Sorcerer's Stone",
+    "genre": "Fantasy",
+    "description": "A young boy discovers that he is a wizard and begins his magical education at Hogwarts.",
+    "releaseYear": 2001,
+    "runtimeMinutes": 152,
+    "director": "Chris Columbus",
+    "cast": [
+      "Daniel Radcliffe",
+      "Rupert Grint",
+      "Emma Watson"
+    ],
+    "posterUrl": "https://upload.wikimedia.org/wikipedia/en/7/7a/Harry_Potter_and_the_Philosopher%27s_Stone_banner.jpg"
+  },
+  {
+    "title": "Gladiator",
+    "genre": "Action",
+    "description": "A betrayed Roman general becomes a gladiator and seeks revenge against the emperor who destroyed his life.",
+    "releaseYear": 2000,
+    "runtimeMinutes": 155,
+    "director": "Ridley Scott",
+    "cast": [
+      "Russell Crowe",
+      "Joaquin Phoenix",
+      "Connie Nielsen"
+    ],
+    "posterUrl": "https://image.tmdb.org/t/p/w500/ty8TGRuvJLPUmAR1H1nRIsgwvim.jpg"
+  },
+  {
+    "title": "The Prestige",
+    "genre": "Mystery",
+    "description": "Two rival magicians become obsessed with defeating each other through increasingly dangerous tricks.",
+    "releaseYear": 2006,
+    "runtimeMinutes": 130,
+    "director": "Christopher Nolan",
+    "cast": [
+      "Hugh Jackman",
+      "Christian Bale",
+      "Scarlett Johansson"
+    ],
+    "posterUrl": "https://upload.wikimedia.org/wikipedia/en/d/d2/Prestige_poster.jpg"
+  },
+  {
+    "title": "Parasite",
+    "genre": "Thriller",
+    "description": "A struggling family gradually becomes involved with a wealthy household in an increasingly dangerous situation.",
+    "releaseYear": 2019,
+    "runtimeMinutes": 132,
+    "director": "Bong Joon-ho",
+    "cast": [
+      "Song Kang-ho",
+      "Choi Woo-shik",
+      "Park So-dam"
+    ],
+    "posterUrl": "https://image.tmdb.org/t/p/w500/7IiTTgloJzvGI1TAYymCfbfl3vT.jpg"
+  },
+  {
+    "title": "Joker",
+    "genre": "Crime",
+    "description": "A troubled man living in Gotham descends into chaos and becomes a symbol of rebellion.",
+    "releaseYear": 2019,
+    "runtimeMinutes": 122,
+    "director": "Todd Phillips",
+    "cast": [
+      "Joaquin Phoenix",
+      "Robert De Niro",
+      "Zazie Beetz"
+    ],
+    "posterUrl": "https://image.tmdb.org/t/p/w500/udDclJoHjfjb8Ekgsd4FDteOkCU.jpg"
+  },
+  {
+    "title": "Whiplash",
+    "genre": "Drama",
+    "description": "An ambitious young drummer pushes himself to the limit under the demanding guidance of an instructor.",
+    "releaseYear": 2014,
+    "runtimeMinutes": 106,
+    "director": "Damien Chazelle",
+    "cast": [
+      "Miles Teller",
+      "J.K. Simmons",
+      "Melissa Benoist"
+    ],
+    "posterUrl": "https://upload.wikimedia.org/wikipedia/en/0/01/Whiplash_poster.jpg"
+  },
+  {
+    "title": "Toy Story",
+    "genre": "Animation",
+    "description": "A group of toys comes to life when humans are not around and must deal with a new arrival.",
+    "releaseYear": 1995,
+    "runtimeMinutes": 81,
+    "director": "John Lasseter",
+    "cast": [
+      "Tom Hanks",
+      "Tim Allen",
+      "Don Rickles"
+    ],
+    "posterUrl": "https://upload.wikimedia.org/wikipedia/en/1/13/Toy_Story.jpg"
+  },
+  {
+    "title": "Coco",
+    "genre": "Animation",
+    "description": "A young boy enters the Land of the Dead and discovers his family's forgotten musical history.",
+    "releaseYear": 2017,
+    "runtimeMinutes": 105,
+    "director": "Lee Unkrich",
+    "cast": [
+      "Anthony Gonzalez",
+      "Gael García Bernal",
+      "Benjamin Bratt"
+    ],
+    "posterUrl": "https://upload.wikimedia.org/wikipedia/en/9/98/Coco_%282017_film%29_poster.jpg"
+  },
+  {
+    "title": "The Lion King",
+    "genre": "Animation",
+    "description": "A young lion must overcome tragedy and reclaim his rightful place as king of the Pride Lands.",
+    "releaseYear": 1994,
+    "runtimeMinutes": 88,
+    "director": "Roger Allers, Rob Minkoff",
+    "cast": [
+      "Matthew Broderick",
+      "Jeremy Irons",
+      "James Earl Jones"
+    ],
+    "posterUrl": "https://upload.wikimedia.org/wikipedia/en/3/3d/The_Lion_King_poster.jpg"
+  },
+  {
+    "title": "Titanic",
+    "genre": "Romance",
+    "description": "Two young passengers from different social backgrounds fall in love aboard the ill-fated Titanic.",
+    "releaseYear": 1997,
+    "runtimeMinutes": 195,
+    "director": "James Cameron",
+    "cast": [
+      "Leonardo DiCaprio",
+      "Kate Winslet",
+      "Billy Zane"
+    ],
+    "posterUrl": "https://image.tmdb.org/t/p/w500/9xjZS2rlVxm8SFx8kPC3aIGCOYQ.jpg"
+  },
+  {
+    "title": "La La Land",
+    "genre": "Romance",
+    "description": "An aspiring actress and a jazz musician pursue their dreams while falling in love in Los Angeles.",
+    "releaseYear": 2016,
+    "runtimeMinutes": 128,
+    "director": "Damien Chazelle",
+    "cast": [
+      "Ryan Gosling",
+      "Emma Stone",
+      "John Legend"
+    ],
+    "posterUrl": "https://upload.wikimedia.org/wikipedia/en/a/ab/La_La_Land_%28film%29.png"
+  },
+  {
+    "title": "The Conjuring",
+    "genre": "Horror",
+    "description": "Paranormal investigators help a family experiencing terrifying supernatural events in their new home.",
+    "releaseYear": 2013,
+    "runtimeMinutes": 112,
+    "director": "James Wan",
+    "cast": [
+      "Vera Farmiga",
+      "Patrick Wilson",
+      "Lili Taylor"
+    ],
+    "posterUrl": "https://upload.wikimedia.org/wikipedia/en/8/8c/The_Conjuring_poster.jpg"
+  },
+  {
+    "title": "A Quiet Place",
+    "genre": "Horror",
+    "description": "A family struggles to survive in a world where deadly creatures hunt anything that makes a sound.",
+    "releaseYear": 2018,
+    "runtimeMinutes": 90,
+    "director": "John Krasinski",
+    "cast": [
+      "Emily Blunt",
+      "John Krasinski",
+      "Millicent Simmonds"
+    ],
+    "posterUrl": "https://upload.wikimedia.org/wikipedia/en/a/a0/A_Quiet_Place_film_poster.png"
+  },
+  {
+    "title": "John Wick",
+    "genre": "Action",
+    "description": "A retired assassin returns to his violent past after a group of criminals takes away the last thing he loved.",
+    "releaseYear": 2014,
+    "runtimeMinutes": 101,
+    "director": "Chad Stahelski",
+    "cast": [
+      "Keanu Reeves",
+      "Michael Nyqvist",
+      "Alfie Allen"
+    ],
+    "posterUrl": "https://upload.wikimedia.org/wikipedia/en/9/98/John_Wick_TeaserPoster.jpg"
+  },
+  {
+    "title": "Mad Max: Fury Road",
+    "genre": "Action",
+    "description": "A woman and a group of survivors attempt to escape a tyrannical ruler across a dangerous wasteland.",
+    "releaseYear": 2015,
+    "runtimeMinutes": 120,
+    "director": "George Miller",
+    "cast": [
+      "Tom Hardy",
+      "Charlize Theron",
+      "Nicholas Hoult"
+    ],
+    "posterUrl": "https://upload.wikimedia.org/wikipedia/en/6/6e/Mad_Max_Fury_Road.jpg"
+  },
+  {
+    "title": "Dune",
+    "genre": "Sci-Fi",
+    "description": "A young nobleman is drawn into a dangerous struggle for control of a desert planet and its valuable resources.",
+    "releaseYear": 2021,
+    "runtimeMinutes": 155,
+    "director": "Denis Villeneuve",
+    "cast": [
+      "Timothée Chalamet",
+      "Rebecca Ferguson",
+      "Oscar Isaac"
+    ],
+    "posterUrl": "https://upload.wikimedia.org/wikipedia/en/8/8e/Dune_%282021_film%29.jpg"
+  },
+  {
+    "title": "Arrival",
+    "genre": "Sci-Fi",
+    "description": "A linguist works to communicate with mysterious extraterrestrial visitors whose arrival changes humanity's understanding of time.",
+    "releaseYear": 2016,
+    "runtimeMinutes": 116,
+    "director": "Denis Villeneuve",
+    "cast": [
+      "Amy Adams",
+      "Jeremy Renner",
+      "Forest Whitaker"
+    ],
+    "posterUrl": "https://upload.wikimedia.org/wikipedia/en/d/df/Arrival%2C_Movie_Poster.jpg"
+  },
+  {
+    "title": "The Social Network",
+    "genre": "Drama",
+    "description": "The story of the creation of a major social networking platform and the conflicts surrounding its founders.",
+    "releaseYear": 2010,
+    "runtimeMinutes": 120,
+    "director": "David Fincher",
+    "cast": [
+      "Jesse Eisenberg",
+      "Andrew Garfield",
+      "Justin Timberlake"
+    ],
+    "posterUrl": "https://upload.wikimedia.org/wikipedia/en/8/8c/The_Social_Network_film_poster.png"
+  },
+  {
+    "title": "The Wolf of Wall Street",
+    "genre": "Crime",
+    "description": "A stockbroker rises to extreme wealth through questionable financial practices and excessive ambition.",
+    "releaseYear": 2013,
+    "runtimeMinutes": 180,
+    "director": "Martin Scorsese",
+    "cast": [
+      "Leonardo DiCaprio",
+      "Jonah Hill",
+      "Margot Robbie"
+    ],
+    "posterUrl": "https://upload.wikimedia.org/wikipedia/en/d/d8/The_Wolf_of_Wall_Street_%282013%29.png"
+  },
+  {
+    "title": "3 Idiots",
+    "genre": "Comedy",
+    "description": "Three engineering students navigate college life, friendship, pressure, and the pursuit of their dreams.",
+    "releaseYear": 2009,
+    "runtimeMinutes": 170,
+    "director": "Rajkumar Hirani",
+    "cast": [
+      "Aamir Khan",
+      "R. Madhavan",
+      "Sharman Joshi"
+    ],
+    "posterUrl": "https://upload.wikimedia.org/wikipedia/en/d/df/3_idiots_poster.jpg"
+  },
+  {
+    "title": "Drishyam",
+    "genre": "Thriller",
+    "description": "A family man uses careful planning and knowledge from movies to protect his family from a serious crime investigation.",
+    "releaseYear": 2015,
+    "runtimeMinutes": 163,
+    "director": "Nishikant Kamat",
+    "cast": [
+      "Ajay Devgn",
+      "Tabu",
+      "Shriya Saran"
+    ],
+    "posterUrl": "https://upload.wikimedia.org/wikipedia/en/8/8a/Drishyam_2015_film.jpg"
+  },
+  {
+    "title": "Interstellar",
+    "genre": "Sci-Fi",
+    "description": "A team of astronauts travels through a wormhole in search of a new home for humanity.",
+    "releaseYear": 2014,
+    "runtimeMinutes": 169,
+    "director": "Christopher Nolan",
+    "cast": [
+      "Matthew McConaughey",
+      "Anne Hathaway",
+      "Jessica Chastain"
+    ],
+    "posterUrl": "https://image.tmdb.org/t/p/w500/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg"
+  },
+  {
+    "title": "The Godfather",
+    "genre": "Crime",
+    "description": "The aging patriarch of a New York crime dynasty hands control of the family business to his reluctant youngest son.",
+    "releaseYear": 1972,
+    "runtimeMinutes": 175,
+    "director": "Francis Ford Coppola",
+    "cast": [
+      "Marlon Brando",
+      "Al Pacino",
+      "James Caan"
+    ],
+    "posterUrl": "https://image.tmdb.org/t/p/w500/3bhkrj58Vtu7enYsRolD1fZdja1.jpg"
+  },
+  {
+    "title": "Pulp Fiction",
+    "genre": "Crime",
+    "description": "The lives of two hitmen, a boxer, a gangster's wife and a pair of diner bandits intertwine across three tales of crime and redemption in Los Angeles.",
+    "releaseYear": 1994,
+    "runtimeMinutes": 154,
+    "director": "Quentin Tarantino",
+    "cast": [
+      "John Travolta",
+      "Samuel L. Jackson",
+      "Uma Thurman"
+    ],
+    "posterUrl": "https://image.tmdb.org/t/p/w500/d5iIlFn5s0ImszYzBPb8JPIfbXD.jpg"
+  },
+  {
+    "title": "Spirited Away",
+    "genre": "Animation",
+    "description": "A young girl stumbles into a spirit world and must work in a bathhouse for gods to free her parents and find her way home.",
+    "releaseYear": 2001,
+    "runtimeMinutes": 125,
+    "director": "Hayao Miyazaki",
+    "cast": [
+      "Rumi Hiiragi",
+      "Miyu Irino",
+      "Mari Natsuki"
+    ],
+    "posterUrl": "https://upload.wikimedia.org/wikipedia/en/d/db/Spirited_Away_Japanese_poster.png"
+  },
+  {
+    "title": "Fight Club",
+    "genre": "Drama",
+    "description": "An insomniac office worker and a charismatic soap salesman start an underground fight club that spirals into something much bigger.",
+    "releaseYear": 1999,
+    "runtimeMinutes": 139,
+    "director": "David Fincher",
+    "cast": [
+      "Brad Pitt",
+      "Edward Norton",
+      "Helena Bonham Carter"
+    ],
+    "posterUrl": "https://image.tmdb.org/t/p/w500/pB8BM7pdSp6B6Ih7QZ4DrQ3PmJK.jpg"
+  },
+  {
+    "title": "Dangal",
+    "genre": "Drama",
+    "description": "Former wrestler Mahavir Singh Phogat trains his daughters to become world-class wrestlers, defying expectations in a small Indian village.",
+    "releaseYear": 2016,
+    "runtimeMinutes": 161,
+    "director": "Nitesh Tiwari",
+    "cast": [
+      "Aamir Khan",
+      "Fatima Sana Shaikh",
+      "Sanya Malhotra"
+    ],
+    "posterUrl": "https://upload.wikimedia.org/wikipedia/en/9/99/Dangal_Poster.jpg"
+  },
+  {
+    "title": "Lagaan",
+    "genre": "Drama",
+    "description": "In 1890s colonial India, villagers accept a high-stakes cricket match against their British rulers to escape crippling taxes.",
+    "releaseYear": 2001,
+    "runtimeMinutes": 224,
+    "director": "Ashutosh Gowariker",
+    "cast": [
+      "Aamir Khan",
+      "Gracy Singh",
+      "Rachel Shelley"
+    ],
+    "posterUrl": "https://upload.wikimedia.org/wikipedia/en/b/b6/Lagaan.jpg"
+  },
+  {
+    "title": "RRR",
+    "genre": "Action",
+    "description": "A fictional tale of two revolutionaries in 1920s colonial India whose friendship is tested as they fight the British Raj.",
+    "releaseYear": 2022,
+    "runtimeMinutes": 187,
+    "director": "S. S. Rajamouli",
+    "cast": [
+      "N. T. Rama Rao Jr.",
+      "Ram Charan",
+      "Alia Bhatt"
+    ],
+    "posterUrl": "https://upload.wikimedia.org/wikipedia/en/d/d7/RRR_Poster.jpg"
+  },
+  {
+    "title": "Spider-Man: Into the Spider-Verse",
+    "genre": "Animation",
+    "description": "Teenager Miles Morales becomes the Spider-Man of his universe and teams up with Spider-people from other dimensions to stop a threat to all realities.",
+    "releaseYear": 2018,
+    "runtimeMinutes": 117,
+    "director": "Bob Persichetti, Peter Ramsey, Rodney Rothman",
+    "cast": [
+      "Shameik Moore",
+      "Hailee Steinfeld",
+      "Mahershala Ali"
+    ],
+    "posterUrl": "https://upload.wikimedia.org/wikipedia/en/f/fa/Spider-Man_Into_the_Spider-Verse_poster.png"
+  },
+  {
+    "title": "Get Out",
+    "genre": "Horror",
+    "description": "A young Black photographer's weekend visit to his white girlfriend's family estate becomes increasingly disturbing.",
+    "releaseYear": 2017,
+    "runtimeMinutes": 104,
+    "director": "Jordan Peele",
+    "cast": [
+      "Daniel Kaluuya",
+      "Allison Williams",
+      "Catherine Keener"
+    ],
+    "posterUrl": "https://upload.wikimedia.org/wikipedia/en/a/a3/Get_Out_poster.png"
+  },
+  {
+    "title": "Oppenheimer",
+    "genre": "Drama",
+    "description": "The story of J. Robert Oppenheimer and the Manhattan Project, and the moral weight of building the atomic bomb.",
+    "releaseYear": 2023,
+    "runtimeMinutes": 180,
+    "director": "Christopher Nolan",
+    "cast": [
+      "Cillian Murphy",
+      "Emily Blunt",
+      "Robert Downey Jr."
+    ],
+    "posterUrl": "https://upload.wikimedia.org/wikipedia/en/4/4a/Oppenheimer_%28film%29.jpg"
+  },
+  {
+    "title": "The Grand Budapest Hotel",
+    "genre": "Comedy",
+    "description": "A legendary hotel concierge and his devoted lobby boy become entangled in the theft of a priceless painting and a fight over a family fortune.",
+    "releaseYear": 2014,
+    "runtimeMinutes": 99,
+    "director": "Wes Anderson",
+    "cast": [
+      "Ralph Fiennes",
+      "Tony Revolori",
+      "F. Murray Abraham"
+    ],
+    "posterUrl": "https://upload.wikimedia.org/wikipedia/en/1/1c/The_Grand_Budapest_Hotel.png"
+  },
+  {
+    "title": "Dune: Part Two",
+    "genre": "Sci-Fi",
+    "description": "Paul Atreides unites with the Fremen to seek revenge against those who destroyed his family while facing a terrible choice.",
+    "releaseYear": 2024,
+    "runtimeMinutes": 166,
+    "director": "Denis Villeneuve",
+    "cast": [
+      "Timothée Chalamet",
+      "Zendaya",
+      "Rebecca Ferguson"
+    ],
+    "posterUrl": "https://upload.wikimedia.org/wikipedia/en/5/52/Dune_Part_Two_poster.jpeg"
+  }
+]

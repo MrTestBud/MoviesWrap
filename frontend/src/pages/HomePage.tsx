@@ -1,95 +1,309 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ChevronRight, Search, Star, TrendingUp } from 'lucide-react'
-import { getMoviesSortedByRating, getMoviesPopular, getAllMovies } from '../api/movieApi'
-import MovieGrid from '../components/movie/MovieGrid'
+import { ArrowRight, Clock, Flame, MessageSquareText, Sparkles, Star, Trophy } from 'lucide-react'
+import { browseMovies, getGenres, getMoviesByIds, getStats } from '../api/movieApi'
+import { getRecentReviews } from '../api/reviewApi'
 import MoviePoster from '../components/movie/MoviePoster'
-import { useAuth } from '../context/AuthContext'
-import type { Movie } from '../types/models'
-import { getApiErrorMessage } from '../utils/errors'
+import MovieRail from '../components/movie/MovieRail'
+import RatingStars from '../components/movie/RatingStars'
+import TrailerButton from '../components/movie/TrailerButton'
+import WatchlistButton from '../components/movie/WatchlistButton'
+import ReviewCard from '../components/review/ReviewCard'
 import ErrorMessage from '../components/ui/ErrorMessage'
+import { useAuth } from '../context/AuthContext'
+import { usePageTitle } from '../hooks/usePageTitle'
+import type { Movie, Review, Stats } from '../types/models'
+import { getApiErrorMessage } from '../utils/errors'
+import { formatRating, formatRuntime, pluralize } from '../utils/format'
 
-function Rail({ title, subtitle, movies }: { title: string; subtitle: string; movies: Movie[] }) {
-  return (
-    <section className="imdb-section">
-      <div className="mb-5 flex items-end justify-between gap-4">
-        <div className="border-l-4 border-yellow-400 pl-3">
-          <h2 className="text-2xl font-black text-white md:text-3xl">{title}</h2>
-          <p className="mt-1 text-sm text-white/45">{subtitle}</p>
+interface HomeData {
+  topRated: Movie[]
+  popular: Movie[]
+  newest: Movie[]
+  genres: string[]
+  stats: Stats | null
+  reviews: { review: Review; movie?: Movie }[]
+}
+
+const EMPTY: HomeData = { topRated: [], popular: [], newest: [], genres: [], stats: null, reviews: [] }
+
+function valueOr<T, F>(result: PromiseSettledResult<T>, fallback: F): T | F {
+  return result.status === 'fulfilled' ? result.value : fallback
+}
+
+function Hero({ movies, loading }: { movies: Movie[]; loading: boolean }) {
+  const [index, setIndex] = useState(0)
+  const featured = movies[index % Math.max(movies.length, 1)]
+
+  useEffect(() => {
+    if (movies.length < 2) return
+    const timer = window.setInterval(() => setIndex((value) => (value + 1) % movies.length), 9000)
+    return () => window.clearInterval(timer)
+  }, [movies.length])
+
+  if (loading) {
+    return (
+      <section className="border-b border-line">
+        <div className="container-page grid items-center gap-10 py-16 md:grid-cols-[1fr_auto] md:py-24">
+          <div className="space-y-4">
+            <div className="skeleton h-4 w-40" />
+            <div className="skeleton h-14 w-3/4" />
+            <div className="skeleton h-4 w-1/2" />
+            <div className="skeleton h-20 w-full max-w-xl" />
+          </div>
+          <div className="skeleton hidden aspect-[2/3] w-64 rounded-xl md:block" />
         </div>
-        <Link to="/movies" className="hidden items-center gap-1 text-sm font-bold text-yellow-400 hover:text-yellow-300 sm:flex">
-          See all <ChevronRight size={16} />
-        </Link>
-      </div>
-      <div className="imdb-rail">
-        {movies.map((movie) => (
-          <Link key={movie.id} to={`/movies/${movie.id}`} className="imdb-rail-card group">
-            <div className="aspect-[2/3] overflow-hidden rounded-xl">
-              <MoviePoster title={movie.title} genre={movie.genre} posterUrl={movie.posterUrl} className="h-full w-full" />
-            </div>
-            <h3 className="mt-3 line-clamp-1 text-sm font-bold text-white group-hover:text-yellow-400">{movie.title}</h3>
-            <div className="mt-1 flex items-center gap-1 text-xs text-yellow-400"><Star size={12} fill="currentColor" /> {Number(movie.averageRating || 0).toFixed(1)}</div>
+      </section>
+    )
+  }
+
+  if (!featured) {
+    return (
+      <section className="border-b border-line">
+        <div className="container-page py-20 md:py-28">
+          <p className="eyebrow">Welcome to MovieWrap</p>
+          <h1 className="mt-4 max-w-3xl text-4xl font-extrabold tracking-tight text-balance text-fg md:text-6xl">
+            Movies worth talking about.
+          </h1>
+          <p className="mt-5 max-w-xl text-lg text-muted">
+            Discover films, read honest reviews and keep a watchlist of what to see next.
+          </p>
+          <Link to="/movies" className="btn btn-primary btn-lg mt-8">
+            Explore movies <ArrowRight size={18} />
           </Link>
-        ))}
+        </div>
+      </section>
+    )
+  }
+
+  const runtime = formatRuntime(featured.runtimeMinutes)
+
+  return (
+    <section className="relative isolate overflow-hidden border-b border-line">
+      <div className="absolute inset-0 -z-10" aria-hidden="true">
+        <MoviePoster key={featured.id} title={featured.title} posterUrl={featured.posterUrl} className="h-full w-full scale-110 opacity-35 blur-2xl" eager />
+        <div className="absolute inset-0 bg-gradient-to-r from-bg via-bg/85 to-bg/30" />
+        <div className="absolute inset-0 bg-gradient-to-t from-bg via-transparent to-bg/40" />
+      </div>
+
+      <div className="container-page grid items-center gap-10 py-14 md:grid-cols-[1fr_auto] md:py-20">
+        <div key={featured.id} className="animate-fade-in">
+          <p className="eyebrow flex items-center gap-2">
+            <Trophy size={14} /> {index === 0 ? 'Top rated on MovieWrap' : `Featured · #${index + 1} top rated`}
+          </p>
+          <h1 className="mt-4 max-w-3xl text-4xl font-extrabold tracking-tight text-balance text-fg md:text-6xl">
+            {featured.title}
+          </h1>
+          <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-muted">
+            {featured.releaseYear ? <span>{featured.releaseYear}</span> : null}
+            {runtime ? (
+              <span className="inline-flex items-center gap-1">
+                <Clock size={14} /> {runtime}
+              </span>
+            ) : null}
+            <Link to={`/movies?genre=${encodeURIComponent(featured.genre)}`} className="badge hover:text-fg">
+              {featured.genre}
+            </Link>
+            {featured.director ? <span>Dir. {featured.director}</span> : null}
+          </div>
+          <div className="mt-4 flex items-center gap-3">
+            <span className="text-3xl font-extrabold text-fg">{formatRating(featured.averageRating)}</span>
+            <div>
+              <RatingStars value={featured.averageRating} size={16} />
+              <p className="text-xs text-subtle">{pluralize(featured.totalReviews || 0, 'review')}</p>
+            </div>
+          </div>
+          <p className="mt-5 line-clamp-3 max-w-2xl text-base leading-relaxed text-white/75 md:text-lg">{featured.description}</p>
+          <div className="mt-7 flex flex-wrap gap-3">
+            <Link to={`/movies/${featured.id}`} className="btn btn-primary btn-lg">
+              View details <ArrowRight size={18} />
+            </Link>
+            <TrailerButton title={featured.title} year={featured.releaseYear} trailerUrl={featured.trailerUrl} className="btn btn-secondary btn-lg" />
+            <WatchlistButton movieId={featured.id} title={featured.title} className="btn-lg" />
+          </div>
+          {movies.length > 1 ? (
+            <div className="mt-8 flex gap-2" role="tablist" aria-label="Featured movies">
+              {movies.map((movie, dot) => (
+                <button
+                  key={movie.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={dot === index}
+                  aria-label={`Show ${movie.title}`}
+                  onClick={() => setIndex(dot)}
+                  className={`h-1.5 rounded-full transition-all ${dot === index ? 'w-8 bg-brand' : 'w-4 bg-white/25 hover:bg-white/40'}`}
+                />
+              ))}
+            </div>
+          ) : null}
+        </div>
+
+        <Link to={`/movies/${featured.id}`} className="hidden md:block" tabIndex={-1} aria-hidden="true">
+          <MoviePoster
+            key={featured.id}
+            title={featured.title}
+            posterUrl={featured.posterUrl}
+            className="aspect-[2/3] w-60 animate-fade-in rounded-xl shadow-2xl shadow-black/70 ring-1 ring-white/10 lg:w-72"
+            eager
+          />
+        </Link>
       </div>
     </section>
   )
 }
 
 export default function HomePage() {
+  usePageTitle(null)
   const { isAuthenticated } = useAuth()
-  const [rated, setRated] = useState<Movie[]>([])
-  const [popular, setPopular] = useState<Movie[]>([])
-  const [latest, setLatest] = useState<Movie[]>([])
+  const [data, setData] = useState<HomeData>(EMPTY)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
-  useEffect(() => {
-    let active = true
+  const load = useCallback(async () => {
     setLoading(true)
-    Promise.all([getMoviesSortedByRating(), getMoviesPopular(), getAllMovies()])
-      .then(([topRated, mostReviewed, all]) => {
-        if (!active) return
-        setRated(topRated.slice(0, 10))
-        setPopular(mostReviewed.slice(0, 10))
-        setLatest([...all].sort((a, b) => (b.releaseYear || 0) - (a.releaseYear || 0)).slice(0, 10))
-      })
-      .catch((err: unknown) => active && setError(getApiErrorMessage(err, 'Unable to load the MovieWrap catalog.')))
-      .finally(() => active && setLoading(false))
-    return () => { active = false }
-  }, [isAuthenticated])
+    setError('')
+    const [topRated, popular, newest, genres, stats, recent] = await Promise.allSettled([
+      browseMovies({ sort: 'rating', size: 12 }),
+      browseMovies({ sort: 'popular', size: 12 }),
+      browseMovies({ sort: 'newest', size: 12 }),
+      getGenres(),
+      getStats(),
+      getRecentReviews(6),
+    ])
 
-  const hero = useMemo(() => rated[0] || popular[0], [rated, popular])
+    if (topRated.status === 'rejected') {
+      setError(getApiErrorMessage(topRated.reason, 'Unable to load the MovieWrap catalog.'))
+    }
+
+    const reviews = valueOr(recent, [] as Review[])
+    let reviewMovies: Movie[] = []
+    try {
+      reviewMovies = await getMoviesByIds(Array.from(new Set(reviews.map((review) => review.movieId))))
+    } catch {
+      reviewMovies = []
+    }
+    const byId = new Map(reviewMovies.map((movie) => [movie.id, movie]))
+
+    setData({
+      topRated: valueOr(topRated, null)?.content ?? [],
+      popular: (valueOr(popular, null)?.content ?? []).filter((movie) => movie.totalReviews > 0),
+      newest: valueOr(newest, null)?.content ?? [],
+      genres: valueOr(genres, [] as string[]),
+      stats: valueOr(stats, null),
+      reviews: reviews.map((review) => ({ review, movie: byId.get(review.movieId) })),
+    })
+    setLoading(false)
+  }, [])
+
+  useEffect(() => {
+    void load()
+  }, [load])
+
+  const featured = data.topRated.slice(0, 5)
 
   return (
-    <div className="pb-16">
-      <section className="imdb-hero">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_30%,rgba(124,58,237,.42),transparent_35%),linear-gradient(90deg,#050507_0%,rgba(5,5,7,.82)_42%,rgba(5,5,7,.28)_100%)]" />
-        {hero && <div className="absolute inset-y-0 right-0 hidden w-3/5 opacity-60 md:block"><MoviePoster title={hero.title} genre={hero.genre} posterUrl={hero.posterUrl} className="h-full w-full" /></div>}
-        <div className="relative z-10 mx-auto flex min-h-[520px] max-w-7xl items-end px-5 pb-14 pt-28 md:min-h-[590px] md:items-center md:pb-10">
-          <div className="max-w-2xl">
-            <p className="mb-4 text-xs font-black uppercase tracking-[.3em] text-yellow-400">MovieWrap • The movie discovery experience</p>
-            <h1 className="text-5xl font-black leading-[.95] tracking-tight text-white md:text-7xl">Movies worth talking about.</h1>
-            <p className="mt-6 max-w-xl text-base leading-7 text-white/65 md:text-lg">Discover popular films, compare community ratings, read honest reviews and build your own watchlist.</p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link to="/movies" className="inline-flex items-center gap-2 rounded-lg bg-yellow-400 px-6 py-3 text-sm font-black text-black transition hover:bg-yellow-300"><Search size={17} /> Explore movies</Link>
-              {hero && <Link to={`/movies/${hero.id}`} className="rounded-lg border border-white/15 bg-white/10 px-6 py-3 text-sm font-bold text-white backdrop-blur hover:bg-white/15">View featured movie</Link>}
-            </div>
+    <div>
+      <Hero movies={featured} loading={loading} />
+
+      <div className="container-page">
+        {error ? (
+          <div className="mt-8">
+            <ErrorMessage message={error} onRetry={() => void load()} />
           </div>
-        </div>
-      </section>
+        ) : null}
 
-      <main className="mx-auto max-w-7xl px-5">
-        {error && <div className="mt-8"><ErrorMessage message={error} /></div>}
-        <div className="mt-10"><Rail title="Top Rated" subtitle="The highest-rated movies in the MovieWrap community." movies={rated} /></div>
-        <Rail title="Most Reviewed" subtitle="Movies getting the most attention from our reviewers." movies={popular} />
-        <Rail title="Recently Released" subtitle="Browse the newest titles in your collection." movies={latest} />
+        {data.stats ? (
+          <dl className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {[
+              { label: 'Movies', value: data.stats.movies },
+              { label: 'Reviews', value: data.stats.reviews },
+              { label: 'Members', value: data.stats.members },
+              { label: 'Genres', value: data.stats.genres },
+            ].map((stat) => (
+              <div key={stat.label} className="card px-4 py-3">
+                <dt className="text-xs text-subtle">{stat.label}</dt>
+                <dd className="mt-0.5 text-2xl font-bold text-fg">{stat.value.toLocaleString()}</dd>
+              </div>
+            ))}
+          </dl>
+        ) : null}
 
-        <section className="mt-14 rounded-2xl border border-white/10 bg-white/[.025] p-5 md:p-8">
-          <div className="mb-6 flex items-center gap-3"><TrendingUp className="text-yellow-400" /><div><h2 className="text-2xl font-black text-white">Explore the collection</h2><p className="text-sm text-white/45">Everything in one IMDb-inspired catalog.</p></div></div>
-          <MovieGrid movies={rated.slice(0, 5)} loading={loading} />
-        </section>
-      </main>
+        {data.genres.length ? (
+          <section className="pt-8">
+            <h2 className="sr-only">Browse by genre</h2>
+            <div className="scrollbar-none -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
+              {data.genres.map((genre) => (
+                <Link key={genre} to={`/movies?genre=${encodeURIComponent(genre)}`} className="chip">
+                  {genre}
+                </Link>
+              ))}
+            </div>
+          </section>
+        ) : null}
+
+        <MovieRail
+          title="Top rated"
+          subtitle="The community's highest-scoring films."
+          icon={<Star size={20} className="text-brand" fill="currentColor" />}
+          movies={data.topRated}
+          loading={loading}
+          seeAllTo="/movies?sort=rating"
+        />
+        <MovieRail
+          title="Most reviewed"
+          subtitle="What people are talking about right now."
+          icon={<Flame size={20} className="text-brand" />}
+          movies={data.popular}
+          loading={loading}
+          seeAllTo="/movies?sort=popular"
+        />
+        <MovieRail
+          title="Newest releases"
+          subtitle="The most recent films in the catalog."
+          icon={<Sparkles size={20} className="text-brand" />}
+          movies={data.newest}
+          loading={loading}
+          seeAllTo="/movies?sort=newest"
+        />
+
+        {data.reviews.length ? (
+          <section className="py-6">
+            <div className="mb-4 flex items-end justify-between gap-4">
+              <div>
+                <h2 className="section-title flex items-center gap-2">
+                  <MessageSquareText size={20} className="text-brand" /> Latest reviews
+                </h2>
+                <p className="mt-1 text-sm text-muted">Fresh opinions from MovieWrap members.</p>
+              </div>
+              <Link to="/reviews" className="btn btn-ghost btn-sm text-brand">
+                All reviews <ArrowRight size={14} />
+              </Link>
+            </div>
+            <div className="grid gap-3 lg:grid-cols-2">
+              {data.reviews.map(({ review, movie }) => (
+                <ReviewCard key={review.id} review={review} movie={movie} />
+              ))}
+            </div>
+          </section>
+        ) : null}
+
+        {!isAuthenticated ? (
+          <section className="relative mt-10 overflow-hidden rounded-2xl border border-brand/25 bg-gradient-to-br from-brand/15 via-surface to-surface p-8 md:p-12">
+            <h2 className="text-2xl font-extrabold tracking-tight text-fg md:text-3xl">Your taste, wrapped.</h2>
+            <p className="mt-3 max-w-xl text-muted">
+              Create a free account to rate movies, write reviews, vote on helpful reviews and keep a personal watchlist.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link to="/register" className="btn btn-primary btn-lg">
+                Create free account
+              </Link>
+              <Link to="/login" className="btn btn-secondary btn-lg">
+                I already have one
+              </Link>
+            </div>
+          </section>
+        ) : null}
+      </div>
     </div>
   )
 }

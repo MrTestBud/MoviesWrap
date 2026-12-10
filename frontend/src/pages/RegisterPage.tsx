@@ -1,88 +1,103 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { Check } from 'lucide-react'
+import AuthLayout from '../components/auth/AuthLayout'
+import ErrorMessage from '../components/ui/ErrorMessage'
+import PasswordInput from '../components/ui/PasswordInput'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
-import ErrorMessage from '../components/ui/ErrorMessage'
-import FloatingOrbs from '../components/visual/FloatingOrbs'
+import { usePageTitle } from '../hooks/usePageTitle'
 import { getApiErrorMessage } from '../utils/errors'
 
+const USERNAME_PATTERN = /^[A-Za-z0-9_.-]{3,20}$/
+
+function Rule({ ok, children }: { ok: boolean; children: string }) {
+  return (
+    <li className={`flex items-center gap-1.5 text-xs ${ok ? 'text-emerald-400' : 'text-subtle'}`}>
+      <Check size={13} className={ok ? 'opacity-100' : 'opacity-30'} /> {children}
+    </li>
+  )
+}
+
 export default function RegisterPage() {
-  const { register } = useAuth()
+  usePageTitle('Create account')
+  const { register, isAuthenticated } = useAuth()
   const { notify } = useToast()
   const navigate = useNavigate()
+  const location = useLocation()
+  const from = (location.state as { from?: string } | null)?.from ?? '/'
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
+  const [confirm, setConfirm] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
+  if (isAuthenticated && !loading) {
+    return <Navigate to={from} replace />
+  }
+
+  const usernameOk = USERNAME_PATTERN.test(username.trim())
+  const passwordOk = password.length >= 6
+  const matchOk = password.length > 0 && password === confirm
+
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
-    if (username.trim().length < 3) {
-      setError('Username must be at least 3 characters.')
-      return
-    }
-    if (password.length < 6) {
-      setError('Password must be at least 6 characters.')
-      return
-    }
+    if (!usernameOk) return setError('Usernames are 3–20 characters: letters, numbers, dots, dashes or underscores.')
+    if (!passwordOk) return setError('Your password must be at least 6 characters.')
+    if (!matchOk) return setError('The passwords do not match.')
     setLoading(true)
     setError('')
     try {
-      await register(username.trim(), password)
-      notify('Account created. You can log in now.', 'success')
-      navigate('/login')
+      const session = await register(username.trim(), password)
+      notify(`Welcome to MovieWrap, ${session.username}!`, 'success')
+      navigate(from, { replace: true })
     } catch (err: unknown) {
       setError(getApiErrorMessage(err, 'Could not create your account.'))
-    } finally {
       setLoading(false)
     }
   }
 
   return (
-    <div className="relative mx-auto flex min-h-[70vh] max-w-6xl items-center justify-center px-4 py-16">
-      <FloatingOrbs />
-      <form onSubmit={handleSubmit} className="glass-panel relative w-full max-w-md rounded-3xl p-8">
-        <h1 className="text-3xl font-semibold text-white">Create Account</h1>
-        <p className="mt-2 text-sm text-violet-200/70">Join MovieWrap with a username and password.</p>
-        <label className="mt-6 block">
-          <span className="mb-2 block text-sm text-violet-200">Username</span>
+    <AuthLayout title="Create your account" subtitle="Free forever. Takes ten seconds.">
+      <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+        <div>
+          <label className="label" htmlFor="register-username">Username</label>
           <input
+            id="register-username"
             required
+            autoFocus
             value={username}
             onChange={(event) => setUsername(event.target.value)}
             autoComplete="username"
-            className="w-full rounded-2xl border border-violet-500/30 bg-black/30 px-4 py-3 text-sm text-white"
+            maxLength={20}
+            className="input"
           />
-        </label>
-        <label className="mt-4 block">
-          <span className="mb-2 block text-sm text-violet-200">Password</span>
-          <input
-            required
-            type="password"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            autoComplete="new-password"
-            className="w-full rounded-2xl border border-violet-500/30 bg-black/30 px-4 py-3 text-sm text-white"
-          />
-        </label>
-        <div className="mt-4">
-          <ErrorMessage message={error} />
         </div>
-        <button
-          type="submit"
-          disabled={loading}
-          className="mt-6 w-full rounded-full bg-violet-600 py-3 text-sm font-medium text-white hover:bg-violet-500 disabled:opacity-60"
-        >
-          {loading ? 'Creating account...' : 'Create Account'}
+        <div>
+          <label className="label" htmlFor="register-password">Password</label>
+          <PasswordInput id="register-password" required value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="new-password" />
+        </div>
+        <div>
+          <label className="label" htmlFor="register-confirm">Confirm password</label>
+          <PasswordInput id="register-confirm" required value={confirm} onChange={(event) => setConfirm(event.target.value)} autoComplete="new-password" />
+        </div>
+        <ul className="space-y-1">
+          <Rule ok={usernameOk}>3–20 characters: letters, numbers, . _ -</Rule>
+          <Rule ok={passwordOk}>Password has at least 6 characters</Rule>
+          <Rule ok={matchOk}>Passwords match</Rule>
+        </ul>
+        <ErrorMessage message={error} />
+        <button type="submit" disabled={loading} className="btn btn-primary btn-lg w-full">
+          {loading ? 'Creating account…' : 'Create account'}
         </button>
-        <p className="mt-5 text-center text-sm text-violet-200/70">
-          Already have an account?{' '}
-          <Link to="/login" className="text-violet-300 hover:text-white">
-            Login
-          </Link>
-        </p>
       </form>
-    </div>
+      <p className="mt-6 text-center text-sm text-muted">
+        Already have an account?{' '}
+        <Link to="/login" state={{ from }} className="link">
+          Log in
+        </Link>
+      </p>
+    </AuthLayout>
   )
 }

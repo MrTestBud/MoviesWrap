@@ -1,64 +1,55 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Film } from 'lucide-react'
-import { getPosterCandidates, getPosterInitials, getPosterPalette } from '../../utils/poster'
+import { getPosterCandidates, getPosterPalette } from '../../utils/poster'
 
 export default function MoviePoster({
   title,
-  genre,
   posterUrl,
   className = '',
+  eager = false,
 }: {
   title: string
-  genre: string
-  posterUrl?: string
+  posterUrl?: string | null
   className?: string
+  eager?: boolean
 }) {
-  const [from, mid, to] = getPosterPalette(title)
   const candidates = getPosterCandidates(title, posterUrl)
-  const [sourceIndex, setSourceIndex] = useState(0)
-  const [loaded, setLoaded] = useState(false)
+  const key = candidates.join('|')
+  const [state, setState] = useState({ key, index: 0, loaded: false })
 
-  useEffect(() => {
-    setSourceIndex(0)
-    setLoaded(false)
-  }, [title, posterUrl])
+  // Reset when the movie changes (render-time state adjustment, no effect needed).
+  if (state.key !== key) {
+    setState({ key, index: 0, loaded: false })
+  }
 
-  const source = candidates[sourceIndex]
-  const exhausted = !source || sourceIndex >= candidates.length
+  const source = candidates[state.index]
+  const [from, to] = getPosterPalette(title)
 
   return (
     <div
-      className={`relative overflow-hidden bg-black ${className}`}
-      style={{ background: `linear-gradient(145deg, ${from}, ${mid} 55%, ${to})` }}
+      className={`relative overflow-hidden bg-surface-2 ${className}`}
+      style={{ backgroundImage: `linear-gradient(160deg, ${from}, ${to})` }}
     >
-      {source && !exhausted ? (
+      {source ? (
         <>
-          {!loaded && <div className="absolute inset-0 animate-pulse bg-white/[0.06]" />}
+          {!state.loaded ? <div className="skeleton absolute inset-0 rounded-none" /> : null}
           <img
+            key={source}
             src={source}
             alt={`${title} poster`}
-            loading="lazy"
+            loading={eager ? 'eager' : 'lazy'}
             decoding="async"
-            onLoad={() => setLoaded(true)}
-            onError={() => {
-              setLoaded(false)
-              setSourceIndex((value) => value + 1)
-            }}
-            className={`absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105 ${loaded ? 'opacity-100' : 'opacity-0'}`}
+            onLoad={() => setState((current) => ({ ...current, loaded: true }))}
+            onError={() => setState((current) => ({ ...current, index: current.index + 1, loaded: false }))}
+            className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ${state.loaded ? 'opacity-100' : 'opacity-0'}`}
           />
         </>
       ) : (
-        <div className="relative flex h-full flex-col items-center justify-center px-4 text-center">
-          <Film className="mb-3 text-white/60" size={28} />
-          <span className="text-4xl font-black tracking-widest text-white/95">{getPosterInitials(title)}</span>
-          <p className="mt-3 line-clamp-3 text-sm font-bold text-white">{title}</p>
-          <p className="mt-1 text-xs uppercase tracking-[0.2em] text-white/70">{genre || 'Movie'}</p>
+        <div className="flex h-full flex-col items-center justify-center gap-3 p-4 text-center">
+          <Film className="text-white/50" size={26} aria-hidden="true" />
+          <p className="line-clamp-3 text-sm leading-snug font-semibold text-white/90">{title}</p>
         </div>
       )}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/90 via-black/20 to-transparent" />
-      <div className="absolute left-3 top-3 rounded-md bg-black/65 px-2 py-1 text-[10px] font-black uppercase tracking-widest text-white backdrop-blur">
-        MW
-      </div>
     </div>
   )
 }

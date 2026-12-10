@@ -1,186 +1,234 @@
-import { useEffect, useMemo, useState } from 'react'
-import { getAllMovies, getMoviesByGenre, getMoviesPage, searchMovies } from '../api/movieApi'
-import GenreFilter from '../components/movie/GenreFilter'
+import { useCallback, useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { Search, SearchX, X } from 'lucide-react'
+import { browseMovies, getGenres } from '../api/movieApi'
 import MovieGrid from '../components/movie/MovieGrid'
-import SearchBar from '../components/movie/SearchBar'
 import EmptyState from '../components/ui/EmptyState'
-import { Film, SlidersHorizontal } from 'lucide-react'
 import ErrorMessage from '../components/ui/ErrorMessage'
-import type { Movie } from '../types/models'
+import Pagination from '../components/ui/Pagination'
+import { useDebouncedValue } from '../hooks/useDebouncedValue'
+import { usePageTitle } from '../hooks/usePageTitle'
+import type { Movie, MovieSort } from '../types/models'
 import { getApiErrorMessage } from '../utils/errors'
 
-type SortKey = 'ratingDesc' | 'ratingAsc' | 'titleAsc'
+const PAGE_SIZE = 18
 
-const PAGE_SIZE = 8
+const SORTS: { value: MovieSort; label: string }[] = [
+  { value: 'rating', label: 'Highest rated' },
+  { value: 'popular', label: 'Most reviewed' },
+  { value: 'newest', label: 'Newest releases' },
+  { value: 'oldest', label: 'Oldest releases' },
+  { value: 'title', label: 'Title A–Z' },
+  { value: 'added', label: 'Recently added' },
+]
 
-function sortMovies(movies: Movie[], sort: SortKey): Movie[] {
-  const copy = [...movies]
-  if (sort === 'ratingDesc') {
-    return copy.sort((a, b) => b.averageRating - a.averageRating)
-  }
-  if (sort === 'ratingAsc') {
-    return copy.sort((a, b) => a.averageRating - b.averageRating)
-  }
-  return copy.sort((a, b) => a.title.localeCompare(b.title))
+const RATINGS = [
+  { value: 0, label: 'Any rating' },
+  { value: 3, label: '3★ and up' },
+  { value: 4, label: '4★ and up' },
+  { value: 4.5, label: '4.5★ and up' },
+]
+
+function readSort(value: string | null): MovieSort {
+  return SORTS.some((sort) => sort.value === value) ? (value as MovieSort) : 'rating'
 }
 
 export default function MoviesPage() {
-  const [search, setSearch] = useState('')
-  const [debouncedSearch, setDebouncedSearch] = useState('')
-  const [genre, setGenre] = useState('')
-  const [sort, setSort] = useState<SortKey>('ratingDesc')
-  const [page, setPage] = useState(0)
-  const [movies, setMovies] = useState<Movie[]>([])
-  const [totalPages, setTotalPages] = useState(1)
+  const [params, setParams] = useSearchParams()
+  const q = params.get('q') ?? ''
+  const genre = params.get('genre') ?? ''
+  const sort = readSort(params.get('sort'))
+  const minRating = Number(params.get('minRating') ?? 0) || 0
+  const page = Math.max(0, (Number(params.get('page') ?? 1) || 1) - 1)
+
+  const [searchInput, setSearchInput] = useState(q)
+  const debouncedSearch = useDebouncedValue(searchInput.trim(), 350)
   const [genres, setGenres] = useState<string[]>([])
+  const [movies, setMovies] = useState<Movie[]>([])
+  const [total, setTotal] = useState(0)
+  const [totalPages, setTotalPages] = useState(1)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [reloadKey, setReloadKey] = useState(0)
+
+  usePageTitle(q ? `Search: ${q}` : genre ? `${genre} movies` : 'Movies')
+
+  const update = useCallback(
+    (changes: Record<string, string | number | null>, resetPage = true) => {
+      setParams(
+        (current) => {
+          const next = new URLSearchParams(current)
+          for (const [key, value] of Object.entries(changes)) {
+            if (value === null || value === '' || value === 0) next.delete(key)
+            else next.set(key, String(value))
+          }
+          if (resetPage) next.delete('page')
+          return next
+        },
+        { replace: true },
+      )
+    },
+    [setParams],
+  )
+
+  // Keep the input in sync when the query changes from elsewhere (navbar search, back button).
+  const [lastQ, setLastQ] = useState(q)
+  if (lastQ !== q) {
+    setLastQ(q)
+    setSearchInput(q)
+  }
+
+  // Push the debounced search text into the URL.
+  useEffect(() => {
+    if (debouncedSearch !== q) {
+      update({ q: debouncedSearch || null })
+    }
+  }, [debouncedSearch])
 
   useEffect(() => {
-    const timer = window.setTimeout(() => setDebouncedSearch(search.trim()), 350)
-    return () => window.clearTimeout(timer)
-  }, [search])
-
-  useEffect(() => {
-    getAllMovies()
-      .then((all) => {
-        const unique = Array.from(new Set(all.map((movie) => movie.genre))).sort()
-        setGenres(unique)
-      })
-      .catch(() => {
-        // Genre chips are optional if the catalog request fails.
-      })
+    getGenres()
+      .then(setGenres)
+      .catch(() => setGenres([]))
   }, [])
-
-  useEffect(() => {
-    setPage(0)
-  }, [debouncedSearch, genre, sort])
 
   useEffect(() => {
     let active = true
     setLoading(true)
     setError('')
-
-    async function load() {
-      if (debouncedSearch) {
-        const results = sortMovies(await searchMovies(debouncedSearch), sort)
-        const filtered = genre
-          ? results.filter((movie) => movie.genre.toLowerCase() === genre.toLowerCase())
-          : results
-        const start = page * PAGE_SIZE
-        if (active) {
-          setTotalPages(Math.max(1, Math.ceil(filtered.length / PAGE_SIZE)))
-          setMovies(filtered.slice(start, start + PAGE_SIZE))
-        }
-        return
-      }
-
-      if (genre) {
-        const results = sortMovies(await getMoviesByGenre(genre), sort)
-        const start = page * PAGE_SIZE
-        if (active) {
-          setTotalPages(Math.max(1, Math.ceil(results.length / PAGE_SIZE)))
-          setMovies(results.slice(start, start + PAGE_SIZE))
-        }
-        return
-      }
-
-      const springSort =
-        sort === 'ratingDesc'
-          ? 'averageRating,desc'
-          : sort === 'ratingAsc'
-            ? 'averageRating,asc'
-            : 'title,asc'
-      const data = await getMoviesPage({ page, size: PAGE_SIZE, sort: springSort })
-      if (active) {
-        setMovies(data.content ?? [])
-        setTotalPages(Math.max(1, data.totalPages || 1))
-      }
-    }
-
-    load()
+    browseMovies({ q, genre, sort, minRating, page, size: PAGE_SIZE })
+      .then((data) => {
+        if (!active) return
+        setMovies(data.content)
+        setTotal(data.totalElements)
+        setTotalPages(Math.max(1, data.totalPages))
+      })
       .catch((err: unknown) => {
-        if (active) {
-          setError(getApiErrorMessage(err, 'Unable to load movies.'))
-          setMovies([])
-        }
+        if (!active) return
+        setError(getApiErrorMessage(err, 'Unable to load movies.'))
+        setMovies([])
       })
-      .finally(() => {
-        if (active) {
-          setLoading(false)
-        }
-      })
-
+      .finally(() => active && setLoading(false))
     return () => {
       active = false
     }
-  }, [debouncedSearch, genre, sort, page])
+  }, [q, genre, sort, minRating, page, reloadKey])
 
-  const canPrev = page > 0
-  const canNext = page + 1 < totalPages
-  const heading = useMemo(() => (debouncedSearch ? 'Search results' : 'Explore Movies'), [debouncedSearch])
+  const hasFilters = Boolean(q || genre || minRating)
+  const from = total === 0 ? 0 : page * PAGE_SIZE + 1
+  const to = Math.min(total, (page + 1) * PAGE_SIZE)
+
+  function clearAll() {
+    setSearchInput('')
+    setParams(sort === 'rating' ? {} : { sort }, { replace: true })
+  }
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 md:py-14">
-      <div className="mb-8 flex items-end justify-between gap-4 border-b border-white/10 pb-6">
-        <div>
-          <p className="flex items-center gap-2 text-xs font-black uppercase tracking-[0.25em] text-yellow-400"><Film size={14} /> MovieWrap catalog</p>
-          <h1 className="mt-2 text-3xl font-black tracking-tight text-white md:text-5xl">{heading}</h1>
-          <p className="mt-2 text-sm text-white/50">Search the full collection, sort by rating, or browse by genre.</p>
+    <div className="container-page py-10">
+      <header>
+        <p className="eyebrow">Catalog</p>
+        <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-fg md:text-4xl">
+          {q ? `Results for “${q}”` : genre ? `${genre} movies` : 'Browse movies'}
+        </h1>
+        <p className="mt-2 text-sm text-muted">Search by title, director or cast, then narrow it down by genre and rating.</p>
+      </header>
+
+      <div className="sticky top-16 z-30 -mx-4 mt-6 border-b border-line bg-bg/90 px-4 py-4 backdrop-blur-xl sm:mx-0 sm:rounded-xl sm:border sm:bg-surface/90">
+        <div className="grid gap-3 md:grid-cols-[1fr_200px_170px]">
+          <div className="relative">
+            <Search size={17} className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-subtle" />
+            <input
+              value={searchInput}
+              onChange={(event) => setSearchInput(event.target.value)}
+              placeholder="Search movies, directors, cast…"
+              aria-label="Search movies"
+              className="input pr-10 pl-10"
+            />
+            {searchInput ? (
+              <button
+                type="button"
+                onClick={() => setSearchInput('')}
+                className="absolute inset-y-0 right-0 grid w-10 place-items-center text-subtle hover:text-fg"
+                aria-label="Clear search"
+              >
+                <X size={16} />
+              </button>
+            ) : null}
+          </div>
+          <select value={sort} onChange={(event) => update({ sort: event.target.value === 'rating' ? null : event.target.value })} className="input" aria-label="Sort movies">
+            {SORTS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+          <select value={minRating} onChange={(event) => update({ minRating: Number(event.target.value) })} className="input" aria-label="Minimum rating">
+            {RATINGS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
         </div>
+
+        {genres.length ? (
+          <div className="scrollbar-none -mx-4 mt-3 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
+            <button type="button" onClick={() => update({ genre: null })} className={`chip ${!genre ? 'chip-active' : ''}`}>
+              All genres
+            </button>
+            {genres.map((item) => (
+              <button
+                key={item}
+                type="button"
+                onClick={() => update({ genre: item.toLowerCase() === genre.toLowerCase() ? null : item })}
+                className={`chip ${item.toLowerCase() === genre.toLowerCase() ? 'chip-active' : ''}`}
+              >
+                {item}
+              </button>
+            ))}
+          </div>
+        ) : null}
       </div>
 
-      <div className="movie-filters"><div className="mb-3 flex items-center gap-2 text-xs font-black uppercase tracking-[.2em] text-white/40"><SlidersHorizontal size={14}/> Refine your results</div><div className="grid gap-3 md:grid-cols-[1.5fr_0.8fr_0.7fr]">
-        <SearchBar value={search} onChange={setSearch} />
-        <GenreFilter genres={genres} value={genre} onChange={setGenre} />
-        <label className="block">
-          <span className="mb-1.5 block text-xs uppercase tracking-[0.18em] text-violet-300/80">Sort</span>
-          <select
-            value={sort}
-            onChange={(event) => setSort(event.target.value as SortKey)}
-            className="w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm text-white"
-          >
-            <option value="ratingDesc">Highest Rated</option>
-            <option value="ratingAsc">Lowest Rated</option>
-            <option value="titleAsc">Alphabetical</option>
-          </select>
-        </label>
-      </div></div>
+      <div className="mt-6 flex min-h-8 flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-muted" aria-live="polite">
+          {loading ? 'Loading…' : total ? `Showing ${from}–${to} of ${total.toLocaleString()} movies` : 'No movies match'}
+        </p>
+        {hasFilters ? (
+          <button type="button" onClick={clearAll} className="btn btn-ghost btn-sm">
+            <X size={14} /> Clear filters
+          </button>
+        ) : null}
+      </div>
 
-      {error ? <div className="mt-6"><ErrorMessage message={error} /></div> : null}
+      {error ? (
+        <div className="mt-4">
+          <ErrorMessage message={error} onRetry={() => setReloadKey((value) => value + 1)} />
+        </div>
+      ) : null}
 
-      <div className="mt-8">
-        {!loading && !error && <p className="mb-4 text-xs font-bold uppercase tracking-[.18em] text-white/35">{movies.length ? `Showing ${movies.length} movies on this page` : 'No results'}</p>}
-        {!loading && movies.length === 0 && !error ? (
+      <div className="mt-5">
+        {!loading && !error && movies.length === 0 ? (
           <EmptyState
+            icon={SearchX}
             title="No movies found"
-            description="Try another title or clear the genre filter."
+            description={hasFilters ? 'Try a different search, another genre or a lower minimum rating.' : 'The catalog is empty for now.'}
+            action={hasFilters ? <button type="button" onClick={clearAll} className="btn btn-primary">Clear filters</button> : undefined}
           />
         ) : (
-          <MovieGrid movies={movies} loading={loading} />
+          <MovieGrid movies={movies} loading={loading} skeletonCount={PAGE_SIZE} />
         )}
       </div>
 
-      <div className="mt-10 flex items-center justify-center gap-3">
-        <button
-          type="button"
-          disabled={!canPrev || loading}
-          onClick={() => setPage((value) => Math.max(0, value - 1))}
-          className="rounded-full border border-violet-400/30 px-4 py-2 text-sm disabled:opacity-40"
-        >
-          Previous
-        </button>
-        <span className="text-sm text-violet-200/70">
-          Page {page + 1} of {totalPages}
-        </span>
-        <button
-          type="button"
-          disabled={!canNext || loading}
-          onClick={() => setPage((value) => value + 1)}
-          className="rounded-full border border-violet-400/30 px-4 py-2 text-sm disabled:opacity-40"
-        >
-          Next
-        </button>
+      <div className="mt-10">
+        <Pagination
+          page={page}
+          totalPages={totalPages}
+          disabled={loading}
+          onChange={(next) => {
+            update({ page: next + 1 }, false)
+            window.scrollTo({ top: 0, behavior: 'smooth' })
+          }}
+        />
       </div>
     </div>
   )

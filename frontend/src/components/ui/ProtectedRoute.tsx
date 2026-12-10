@@ -2,13 +2,15 @@ import type { ReactNode } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 
-export default function ProtectedRoute({ children }: { children: ReactNode }) {
-  const { isAuthenticated } = useAuth()
+export default function ProtectedRoute({ children, admin = false }: { children: ReactNode; admin?: boolean }) {
+  const { isAuthenticated, isAdmin } = useAuth()
   const location = useLocation()
 
   if (!isAuthenticated) {
-    return <Navigate to="/login" replace state={{ from: location.pathname }} />
+    return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />
   }
-
+  if (admin && !isAdmin) {
+    return <Navigate to="/" replace />
+  }
   return children
 }

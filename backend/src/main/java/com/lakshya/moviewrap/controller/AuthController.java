@@ -1,16 +1,24 @@
 package com.lakshya.moviewrap.controller;
 
-import com.lakshya.moviewrap.model.RegisterRequest;
-import com.lakshya.moviewrap.model.User;
-import com.lakshya.moviewrap.service.AuthService;
-import com.lakshya.moviewrap.model.AuthResponse;
-import com.lakshya.moviewrap.model.LoginRequest;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
 
+import com.lakshya.moviewrap.dto.AuthResponse;
+import com.lakshya.moviewrap.dto.LoginRequest;
+import com.lakshya.moviewrap.dto.RegisterRequest;
+import com.lakshya.moviewrap.service.AuthService;
+
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/auth")
+@Tag(name = "Auth")
 public class AuthController {
 
     private final AuthService authService;
@@ -20,36 +28,13 @@ public class AuthController {
     }
 
     @PostMapping("/register")
-    public ResponseEntity<?> register(
-            @RequestBody RegisterRequest request) {
-
-        User user = authService.register(request);
-
-        if (user == null) {
-            return ResponseEntity.badRequest()
-                    .body("Username already exists");
-        }
-
-        AuthResponse response = new AuthResponse(
-                user.getId(),
-                user.getUsername()
-        );
-
-        return ResponseEntity.ok(response);
+    @ResponseStatus(HttpStatus.CREATED)
+    public AuthResponse register(@Valid @RequestBody RegisterRequest request) {
+        return authService.register(request);
     }
 
     @PostMapping("/login")
-    public ResponseEntity<?> login(
-            @RequestBody LoginRequest request) {
-
-        String token = authService.login(request);
-
-        if (token == null) {
-            return ResponseEntity
-                    .status(401)
-                    .body("Invalid username or password");
-        }
-
-        return ResponseEntity.ok(token);
+    public AuthResponse login(@Valid @RequestBody LoginRequest request, HttpServletRequest httpRequest) {
+        return authService.login(request, httpRequest.getRemoteAddr());
     }
 }

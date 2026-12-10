@@ -1,0 +1,32 @@
+# Render Blueprint: https://render.com/docs/blueprint-spec
+# Deploys the Spring Boot API as a free Docker web service.
+# Render asks for every value marked "sync: false" when you create the Blueprint.
+services:
+  - type: web
+    name: moviewrap-api
+    runtime: docker
+    plan: free
+    # Pick the region closest to your MongoDB Atlas cluster:
+    # oregon, ohio, virginia, frankfurt or singapore.
+    region: oregon
+    dockerContext: ./backend
+    dockerfilePath: ./backend/Dockerfile
+    healthCheckPath: /health
+    # Only redeploy when backend code or this file changes.
+    buildFilter:
+      paths:
+        - backend/**
+        - render.yaml
+    envVars:
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false
+      - key: ADMIN_USERNAME
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: SEED_DATA
+        value: "true"

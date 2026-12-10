@@ -1,43 +1,121 @@
-import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
-import { getWatchlist, removeFromWatchlist } from '../api/userApi'
-import { getMovieById } from '../api/movieApi'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { Bookmark, Shuffle } from 'lucide-react'
+import { getMoviesByIds } from '../api/movieApi'
 import MovieGrid from '../components/movie/MovieGrid'
-import LoadingSpinner from '../components/ui/LoadingSpinner'
-import ErrorMessage from '../components/ui/ErrorMessage'
 import EmptyState from '../components/ui/EmptyState'
+import ErrorMessage from '../components/ui/ErrorMessage'
+import { useWatchlist } from '../context/WatchlistContext'
+import { usePageTitle } from '../hooks/usePageTitle'
 import type { Movie } from '../types/models'
 import { getApiErrorMessage } from '../utils/errors'
+import { formatRuntime, pluralize } from '../utils/format'
+
+type SortKey = 'added' | 'title' | 'rating' | 'year'
 
 export default function WatchlistPage() {
-  const [movies, setMovies] = useState<Movie[]>([])
+  usePageTitle('Watchlist')
+  const navigate = useNavigate()
+  const { ids, loaded } = useWatchlist()
+  const [movies, setMovies] = useState<Map<string, Movie>>(new Map())
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [sort, setSort] = useState<SortKey>('added')
+
+  // Fetch details only for ids we have never requested (removals need no request,
+  // and ids of deleted movies are not requested again).
+  const requested = useRef(new Set<string>())
 
   useEffect(() => {
-    let active = true
-    Promise.resolve().then(async () => {
-      const ids = await getWatchlist()
-      const result = await Promise.all(ids.map((id) => getMovieById(id).catch(() => null)))
-      if (active) setMovies(result.filter((movie): movie is Movie => Boolean(movie)))
-    }).catch((err: unknown) => active && setError(getApiErrorMessage(err, 'Unable to load your watchlist.')))
-      .finally(() => active && setLoading(false))
-    return () => { active = false }
-  }, [])
+    if (!loaded) return
+    const toFetch = ids.filter((id) => !requested.current.has(id))
+    if (toFetch.length === 0) {
+      setLoading(false)
+      return
+    }
+    toFetch.forEach((id) => requested.current.add(id))
+    setLoading(true)
+    getMoviesByIds(toFetch)
+      .then((list) => {
+        setMovies((current) => {
+          const next = new Map(current)
+          list.forEach((movie) => next.set(movie.id, movie))
+          return next
+        })
+      })
+      .catch((err: unknown) => {
+        toFetch.forEach((id) => requested.current.delete(id))
+        setError(getApiErrorMessage(err, 'Unable to load your watchlist.'))
+      })
+      .finally(() => setLoading(false))
+  }, [loaded, ids])
 
-  async function remove(movieId: string) {
-    await removeFromWatchlist(movieId)
-    setMovies((current) => current.filter((movie) => movie.id !== movieId))
+  const list = useMemo(() => {
+    const items = ids.map((id) => movies.get(id)).filter((movie): movie is Movie => Boolean(movie))
+    switch (sort) {
+      case 'title':
+        return [...items].sort((a, b) => a.title.localeCompare(b.title))
+      case 'rating':
+        return [...items].sort((a, b) => (b.averageRating || 0) - (a.averageRating || 0))
+      case 'year':
+        return [...items].sort((a, b) => (b.releaseYear || 0) - (a.releaseYear || 0))
+      default:
+        return [...items].reverse()
+    }
+  }, [ids, movies, sort])
+
+  const totalMinutes = list.reduce((sum, movie) => sum + (movie.runtimeMinutes || 0), 0)
+
+  function surpriseMe() {
+    if (!list.length) return
+    const pick = list[Math.floor(Math.random() * list.length)]
+    navigate(`/movies/${pick.id}`)
   }
 
+  const showSpinner = !loaded || (loading && list.length === 0 && ids.length > 0)
+
   return (
-    <div className="mx-auto max-w-6xl px-4 py-12">
-      <div className="mb-8 flex items-end justify-between gap-4">
-        <div><p className="text-xs uppercase tracking-[0.22em] text-violet-300">Your collection</p><h1 className="mt-2 text-4xl font-semibold text-white">Watchlist</h1><p className="mt-2 text-sm text-violet-200/70">Movies you want to watch later, all in one place.</p></div>
-        <Link to="/movies" className="rounded-full bg-violet-600 px-5 py-2.5 text-sm text-white hover:bg-violet-500">Add movies</Link>
+    <div className="container-page py-10">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="eyebrow">Your collection</p>
+          <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-fg md:text-4xl">Watchlist</h1>
+          <p className="mt-2 text-sm text-muted">
+            {ids.length
+              ? `${pluralize(ids.length, 'movie')}${totalMinutes ? ` · about ${formatRuntime(totalMinutes)} of watching` : ''}`
+              : 'Movies you want to watch later, all in one place.'}
+          </p>
+        </div>
+        {ids.length ? (
+          <div className="flex flex-wrap gap-2">
+            <select value={sort} onChange={(event) => setSort(event.target.value as SortKey)} className="input h-10 w-auto" aria-label="Sort watchlist">
+              <option value="added">Recently added</option>
+              <option value="title">Title A–Z</option>
+              <option value="rating">Highest rated</option>
+              <option value="year">Newest releases</option>
+            </select>
+            <button type="button" onClick={surpriseMe} className="btn btn-primary" disabled={!list.length}>
+              <Shuffle size={16} /> Pick for me
+            </button>
+          </div>
+        ) : null}
       </div>
-      {error ? <ErrorMessage message={error} /> : null}
-      {loading ? <LoadingSpinner label="Loading your watchlist..." /> : movies.length === 0 ? <EmptyState title="Your watchlist is empty" description="Save movies from their details page and they will appear here." action={<Link to="/movies" className="rounded-full bg-violet-600 px-5 py-2.5 text-sm text-white">Explore movies</Link>} /> : <div><MovieGrid movies={movies} /><div className="mt-6 flex flex-wrap gap-2">{movies.map((movie) => <button key={movie.id} onClick={() => void remove(movie.id)} className="rounded-full border border-white/10 px-3 py-1.5 text-xs text-white/60 hover:border-red-400/40 hover:text-red-200">Remove {movie.title}</button>)}</div></div>}
+
+      <div className="mt-8">
+        {error ? <ErrorMessage message={error} /> : null}
+        {showSpinner ? (
+          <MovieGrid movies={[]} loading skeletonCount={Math.min(Math.max(ids.length, 6), 12)} />
+        ) : ids.length === 0 ? (
+          <EmptyState
+            icon={Bookmark}
+            title="Your watchlist is empty"
+            description="Tap the bookmark on any movie to save it here for later."
+            action={<Link to="/movies" className="btn btn-primary">Discover movies</Link>}
+          />
+        ) : (
+          <MovieGrid movies={list} />
+        )}
+      </div>
     </div>
   )
 }

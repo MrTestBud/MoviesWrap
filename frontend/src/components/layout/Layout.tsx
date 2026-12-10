@@ -1,32 +1,33 @@
+import { Suspense } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
-import { AnimatePresence, motion } from 'framer-motion'
-import Navbar from './Navbar'
+import ErrorBoundary from '../ui/ErrorBoundary'
+import Spinner from '../ui/Spinner'
 import Footer from './Footer'
-import ParticleField from '../visual/ParticleField'
+import Navbar from './Navbar'
+import ScrollToTop from './ScrollToTop'
+import ServerStatusBanner from './ServerStatusBanner'
 
 export default function Layout() {
   const location = useLocation()
 
   return (
-    <div className="page-shell relative min-h-screen">
-      <ParticleField />
-      <div className="relative z-10 flex min-h-screen flex-col">
-        <Navbar />
-        <main className="flex-1">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={location.pathname}
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.25 }}
-            >
+    <div className="flex min-h-screen flex-col">
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:rounded-md focus:bg-brand focus:px-3 focus:py-2 focus:text-black">
+        Skip to content
+      </a>
+      <ScrollToTop />
+      <Navbar />
+      <ServerStatusBanner />
+      <main id="main" className="flex-1">
+        <ErrorBoundary resetKey={location.pathname}>
+          <Suspense fallback={<Spinner />}>
+            <div key={location.pathname} className="animate-fade-in">
               <Outlet />
-            </motion.div>
-          </AnimatePresence>
-        </main>
-        <Footer />
-      </div>
+            </div>
+          </Suspense>
+        </ErrorBoundary>
+      </main>
+      <Footer />
     </div>
   )
 }
