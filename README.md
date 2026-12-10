@@ -2,6 +2,14 @@
 
 > Discover, rate and review movies. A full-stack movie community built with React, Spring Boot and MongoDB.
 
+### 🌐 [Live demo: moviewrap.vercel.app](https://moviewrap.vercel.app)
+
+[![Live demo](https://img.shields.io/badge/Live%20demo-moviewrap.vercel.app-F5C518?style=for-the-badge&logo=vercel&logoColor=black)](https://moviewrap.vercel.app)
+[![API docs](https://img.shields.io/badge/API%20docs-Swagger-85EA2D?style=for-the-badge&logo=swagger&logoColor=black)](https://moviewrap-api.onrender.com/swagger-ui.html)
+[![CI](https://github.com/MrTestBud/MoviesWrap/actions/workflows/ci.yml/badge.svg)](https://github.com/MrTestBud/MoviesWrap/actions/workflows/ci.yml)
+
+> The backend runs on a free plan that sleeps when idle, so the first visit can take up to a minute while it wakes up.
+
 ![Java](https://img.shields.io/badge/Java-17+-ED8B00?style=flat-square&logo=openjdk&logoColor=white)
 ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.1-6DB33F?style=flat-square&logo=springboot&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black)
@@ -12,6 +20,22 @@
 Anyone can browse the catalog and read reviews. Signed-in members write reviews, vote on helpful ones and keep a watchlist, and admins manage the movie catalog.
 
 **Want to put it online for free?** Follow [DEPLOYMENT.md](DEPLOYMENT.md): MongoDB Atlas, Render and Vercel, about 30 minutes, no paid plan.
+
+---
+
+## 📸 Screenshots
+
+**Home**: featured films, site stats, genre shortcuts and movie rails
+
+![MovieWrap home page](docs/screenshots/home.png)
+
+**Browse**: search by title, director or cast, filter by genre and rating, sort and paginate
+
+![MovieWrap browse page](docs/screenshots/movies.png)
+
+**Movie page**: details, cast, trailer, watchlist, reviews and rating breakdown
+
+![MovieWrap movie details page](docs/screenshots/movie-details.png)
 
 ---
 
